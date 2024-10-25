@@ -1,101 +1,68 @@
-import Image from "next/image";
+import { createSupa } from '@/utils/supabase/server';
+import Image from 'next/image';
+import Link from 'next/link';
 
-export default function Home() {
+async function getImages(supabase: any, folderName: string) {
+  try {
+    // Fetch all images for the project folder
+    const { data: images, error } = await supabase
+      .storage
+      .from("sculpture-images")
+      .list(folderName, {
+        limit: 100,
+        offset: 0,
+        sortBy: { column: 'name', order: 'asc' },
+      });
+
+    if (error) {
+      console.error("Error fetching images:", error);
+      return [];
+    }
+
+    // Extract image names and get public urls
+    const allImageLinks = images.map((image: any) => {
+      const { data } = supabase
+        .storage
+        .from('sculpture-images')
+        .getPublicUrl(`${folderName}/${image.name}`)
+      return data.publicUrl;
+    });
+    // return all images for that sculptures
+    return allImageLinks;
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const supabase = createSupa();
+  // query all artwork
+  const { data: artworks } = await supabase.from("artworks").select();
+  // query all images
+  // Fetch images for each artwork concurrently
+  const artworksWithImages = await Promise.all(
+    artworks.map(async (artwork: any) => {
+      const images = await getImages(supabase, artwork.folder_path);
+      return { ...artwork, images };
+    })
+  );
+  // Component
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+    <div className='grid lg:grid-cols-3 md:grid-cols-2 place-items-center gap-5 pt-5'>
+      {
+        artworksWithImages.map((artwork: any) => (
+          <Link href={`/${artwork.folder_path}`} key={artwork.id} className='w-2/3 rounded group'>
+            <Image 
+            className='w-full h-auto rounded-md'
+            src={artwork.images[0]} 
+            alt='Artwork images' 
+            width={100} 
+            height={100} />
+            <h1 className='text-2xl font-bold uppercase text-muted group-hover:text-muted-foreground transition-all'>{artwork.title}</h1>
+          </Link>
+        ))
+      }
     </div>
   );
 }
