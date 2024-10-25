@@ -2,9 +2,7 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 
-type Props = {}
-
-export default function Navigation({}: Props) {
+export default function Navigation() {
   const [showing, setShowing] = useState(false);
   return (
     <div className='flex justify-between items-center w-full border p-3'>

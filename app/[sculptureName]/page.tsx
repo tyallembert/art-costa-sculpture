@@ -1,9 +1,9 @@
 import React from 'react'
-import { createSupa } from '@/utils/supabase/server';
+import { supabase } from '@/utils/supabase/server';
 import Image from 'next/image';
 import Link from 'next/link';
 
-async function getImages(supabase: any, folderName: string) {
+async function getImages(folderName: string) {
     try {
       // Fetch all images for the project folder
       const { data: images, error } = await supabase
@@ -21,7 +21,7 @@ async function getImages(supabase: any, folderName: string) {
       }
   
       // Extract image names and get public urls
-      const allImageLinks = images.map((image: any) => {
+      const allImageLinks = images.map((image: SupabaseImage) => {
         const { data } = supabase
           .storage
           .from('sculpture-images')
@@ -41,24 +41,23 @@ type Props = {
 }
 
 async function SculpturePage({params}: Props) {
-    const supabase = createSupa();
     // query all artwork
-    var { data, error } = await supabase.from("artworks")
+    const { data } = await supabase.from("artworks")
     .select()
     .eq("folder_path", params.sculptureName)
     .single();
 
-    const images = await getImages(supabase, data.folder_path);
+    const images = await getImages(data.folder_path);
     const artwork = {...data, images}
 
     // fetch all atworks titles and links for bottom nav
-    const {data: allArtworks, error: allError} = await supabase.from("artworks")
+    const {data: allArtworks} = await supabase.from("artworks")
     .select("title, folder_path")
     return (
         <div className='flex'>
             <div className='grid gap-2 w-1/2 p-5'>
             {
-                artwork.images.map((image: any, index: number) => (
+                artwork.images.map((image: string, index: number) => (
                     <Image 
                     className='w-full rounded-md'
                     src={image} 

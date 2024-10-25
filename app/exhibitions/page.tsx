@@ -1,8 +1,6 @@
 import React from 'react'
 
-type Props = {}
-
-function ExhibitionsPage({}: Props) {
+function ExhibitionsPage() {
   return (
     <div>Exhibitions Page</div>
   )
