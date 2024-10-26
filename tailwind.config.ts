@@ -57,18 +57,18 @@ module.exports = {
         sans: ["var(--font-sans)", ...fontFamily.sans],
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
+        "nav-down": {
+          from: { transform: "translateY(-100%)" },
+          to: { transform: "translateY(0%)" },
         },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
+        "nav-up": {
+          from: { transform: "translateY(0%)" },
+          to: { transform: "translateY(-100%)" },
+        }
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "nav-up": "nav-up 300ms ease-in-out forwards",
+        "nav-down": "nav-down 300ms ease-in-out",
       },
     },
   },

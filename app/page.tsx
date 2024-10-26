@@ -48,17 +48,17 @@ export default async function Home() {
   );
   // Component
   return (
-    <div className='grid lg:grid-cols-3 md:grid-cols-2 place-items-center gap-5 pt-5'>
+    <div className='columns-1 md:columns-2 lg:columns-3 gap-3 mx-10 z-1'>
       {
         artworksWithImages.map((artwork: Artwork) => (
-          <Link href={`/${artwork.folder_path}`} key={artwork.id} className='w-2/3 rounded group'>
+          <Link href={`/${artwork.folder_path}`} key={artwork.id} className='relative w-full group'>
             <Image 
-            className='w-full h-auto rounded-md'
+            className='w-full mb-3 h-auto rounded-md opacity-85 group-hover:opacity-100 transition-opacity'
             src={artwork.images[0]} 
             alt='Artwork images' 
             width={100} 
             height={100} />
-            <h1 className='text-2xl font-bold uppercase text-muted group-hover:text-muted-foreground transition-all'>{artwork.title}</h1>
+            <h1 className='absolute text-secondary bottom-0 left-1 text-3xl font-black uppercase group-hover:text-4xl transition-all'>{artwork.title}</h1>
           </Link>
         ))
       }
