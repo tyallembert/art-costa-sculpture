@@ -18,7 +18,7 @@ export default function Navigation() {
   } else {
       // If currently hidden, show and animate up
       setShowing(true);
-      setAnimatingUp(false);
+      setAnimatingUp(true);
   }
   }
   return (
@@ -28,6 +28,7 @@ export default function Navigation() {
             <Link href={'/'}>Work</Link>
             <Link href={'/about'}>About</Link>
             <Link href={'/exhibitions'}>Exhibitions</Link>
+            <Link href={'/contact'}>Contact</Link>
         </nav>
         {/* Mobile Nav */}
         {
@@ -36,6 +37,7 @@ export default function Navigation() {
               <Link className="text-2xl text-muted-foreground hover:text-primary transition-all" href={'/'}>Work</Link>
               <Link className="text-2xl text-muted-foreground hover:text-primary transition-all" href={'/about'}>About</Link>
               <Link className="text-2xl text-muted-foreground hover:text-primary transition-all" href={'/exhibitions'}>Exhibitions</Link>
+              <Link className="text-2xl text-muted-foreground hover:text-primary transition-all" href={'/contact'}>Contact</Link>
           </nav>
           ): null
         }
