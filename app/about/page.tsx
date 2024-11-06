@@ -1,8 +1,36 @@
+import Image from 'next/image'
 import React from 'react'
 
 function AboutPage() {
   return (
-    <div>About Page</div>
+    <div>
+      <section className='w-full relative'>
+        <div className='w-full h-[80vh] bg-slate-300 overflow-clip rounded-lg'>
+          <Image className='w-full h-auto -translate-y-20'
+          src={"https://zrjbqnswrzlphcrvwqcg.supabase.co/storage/v1/object/public/other-images/art_sitting.jpeg"}
+          alt="art sitting"
+          width={1500}
+          height={100}
+          />
+        </div>
+        <h1 className='absolute bottom-0 right-10 p-0 m-0 text-6xl font-semibold text-white drop-shadow-md'>Cardboard Studio</h1>
+      </section>
+      <section className='flex justify-around items-center my-10 w-[80%] m-auto'>
+        <div className='grid gap-5 w-1/2'>
+          <h2 className='text-4xl font-semibold my-2'>Art Costa</h2>
+          <p className='indent-5 text-lg'>My sculptures are the results of a lifelong passion for the re-purposing of found objects and materials.  Having grown up on a California dairy farm, nothing was ever wasted.  Making my own toys with whatever was available graduated to the construction of art from whatever was free, or at least cheap at yard sales, influenced heavily by the California Funk art movement in the 1970’s and ‘80’s.</p>
+          <p className='indent-5 text-lg'>My current focus is on sculptures inspired by my interest in life forms we are finding in the deepest parts of the ocean.  They are made of cardboard, scavenged from the back of appliance stores, in combination with natural materials and paper mache.</p>
+        </div>
+        <div className='w-1/3'>
+          <Image className='w-full h-auto rounded-md'
+            src={"https://zrjbqnswrzlphcrvwqcg.supabase.co/storage/v1/object/public/other-images/art_sign.jpg"}
+            alt="art sitting"
+            width={800}
+            height={100}
+            />
+        </div>
+      </section>
+    </div>
   )
 }
 
