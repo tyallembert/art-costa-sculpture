@@ -26,7 +26,7 @@ const ContactForm = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-white shadow-md rounded-lg">
+    <div className="max-w-md mx-auto p-6 bg-white rounded-lg">
       <h2 className="text-2xl font-bold mb-4">Contact</h2>
       <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-2">
         <div className="flex flex-col col-span-1">

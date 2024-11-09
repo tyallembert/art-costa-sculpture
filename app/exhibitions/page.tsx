@@ -1,8 +1,23 @@
-import React from 'react'
+import React from 'react';
+import { supabase } from '@/utils/supabase/server';
+import ExhibitionContent from '@/components/ExhibitionContent';
 
-function ExhibitionsPage() {
+async function ExhibitionsPage() {
+  const { data } = await supabase.from("exhibitions").select()
+  const vtExhibitions: Exhibition[] = data?.filter(
+    (exhibition) => exhibition.location.includes("VT")
+  ) || [];
+  
+  const otherExhibitions: Exhibition[] = data?.filter(
+    (exhibition) => !exhibition.location.includes("VT")
+  ) || [];
   return (
-    <div>Exhibitions Page</div>
+    <div>
+      <h1>California Exhibitions</h1>
+      <ExhibitionContent exhibitions={otherExhibitions} />
+      <h1>Vermont Exhibitions</h1>
+      <ExhibitionContent exhibitions={vtExhibitions} />
+    </div>
   )
 }
 
