@@ -2,6 +2,7 @@ import React from 'react'
 import { supabase } from '@/utils/supabase/server';
 import Image from 'next/image';
 import Link from 'next/link';
+import Head from 'next/head';
 
 async function getImages(folderName: string) {
     try {
@@ -54,36 +55,45 @@ async function SculpturePage({params}: Props) {
     const {data: allArtworks} = await supabase.from("artworks")
     .select("title, folder_path")
     return (
+      <>
+      <Head>
+        <title>{artwork.title} by Art Costa | Cardboard Sculpture</title>
+        <meta name="description" content={artwork.description} />
+        <meta property="og:title" content={`${artwork.title} by Art Costa`} />
+        <meta property="og:description" content={artwork.description} />
+        <meta property="og:url" content={`https://artcostasculpture.com/${artwork.folder_path}`} />
+      </Head>
         <div className='flex'>
-            <div className='grid gap-2 w-1/2 p-5'>
-            {
-                artwork.images.map((image: string, index: number) => (
-                    <Image 
-                    className='w-full rounded-md'
-                    src={image} 
-                    alt='sculpture'
-                    width={100}
-                    height={100}
-                    key={index}
-                    />
-                ))
-            }
-            </div>
-            <div className='sticky h-screen w-1/2 top-0 p-5'>
-                <h2 className='font-bold text-2xl'>{artwork.title}</h2>
-                <p>{artwork.description}</p>
-                <div className='absolute bottom-0 flex flex-wrap gap-5 w-full p-5'>
-                    {
-                        allArtworks?.map((art: {title:string, folder_path:string}, index: number) => (
-                            <Link 
-                            className={`font-medium hover:text-foreground transition-colors ${art.folder_path === params.sculptureName ? "text-muted-foreground": "text-muted"}`}
-                            key={index} 
-                            href={`/${art.folder_path}`}>{art.title}</Link>
-                        ))
-                    }
-                </div>
-            </div>
-        </div>
+          <div className='grid gap-2 w-1/2 p-5'>
+          {
+              artwork.images.map((image: string, index: number) => (
+                  <Image 
+                  className='w-full rounded-md'
+                  src={image} 
+                  alt='sculpture'
+                  width={100}
+                  height={100}
+                  key={index}
+                  />
+              ))
+          }
+          </div>
+          <div className='sticky h-screen w-1/2 top-0 p-5'>
+              <h2 className='font-bold text-2xl'>{artwork.title}</h2>
+              <p>{artwork.description}</p>
+              <div className='absolute bottom-0 flex flex-wrap gap-5 w-full p-5'>
+                  {
+                      allArtworks?.map((art: {title:string, folder_path:string}, index: number) => (
+                          <Link 
+                          className={`font-medium hover:text-foreground transition-colors ${art.folder_path === params.sculptureName ? "text-muted-foreground": "text-muted"}`}
+                          key={index} 
+                          href={`/${art.folder_path}`}>{art.title}</Link>
+                      ))
+                  }
+              </div>
+          </div>
+      </div>
+      </>
     )
 }
 

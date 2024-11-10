@@ -1,4 +1,5 @@
 import { supabase } from '@/utils/supabase/server';
+import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -48,6 +49,15 @@ export default async function Home() {
   );
   // Component
   return (
+    <>
+    <Head>
+      <title>Art Costa | Unique Cardboard Sculptures & Eco-Friendly Art</title>
+      <meta name="description" content="Explore Art Costa's innovative cardboard sculptures, crafted from recycled materials. Discover unique, eco-friendly art pieces that transform cardboard into stunning, sustainable sculptures." />
+      <meta name="keywords" content="Art Costa, cardboard sculptures, eco-friendly art, sustainable art" />
+      <meta property="og:title" content="Art Costa | Unique Cardboard Sculptures & Eco-Friendly Art" />
+      <meta property="og:description" content="Explore Art Costa's unique cardboard sculptures. Sustainable art made from recycled materials, crafted into beautiful, eco-friendly sculptures." />
+      <meta property="og:url" content="https://www.artcostasculpture.com/" />
+    </Head>
     <div className='columns-1 md:columns-2 lg:columns-3 gap-3 mx-10 z-1'>
       {
         artworksWithImages.map((artwork: Artwork) => (
@@ -63,5 +73,6 @@ export default async function Home() {
         ))
       }
     </div>
+    </>
   );
 }

@@ -1,8 +1,18 @@
+import Head from 'next/head'
 import Image from 'next/image'
 import React from 'react'
 
 function AboutPage() {
   return (
+    <>
+    <Head>
+      <title>About Art Costa | Sustainable Cardboard Sculptures</title>
+      <meta name="description" content="Learn about Art Costa, a cardboard sculptor committed to sustainability and innovative art. Discover his journey, inspirations, and eco-friendly art philosophy." />
+      <meta name="keywords" content="Art Costa, cardboard sculptures, sustainable artist, eco-friendly art, recycled materials" />
+      <meta property="og:title" content="About Art Costa | Sustainable Cardboard Sculptures" />
+      <meta property="og:description" content="Learn about Art Costa, an eco-conscious artist transforming recycled cardboard into stunning sculptures." />
+      <meta property="og:url" content="https://artcostasculpture.com/about" />
+    </Head>
     <div className='w-full'>
       <section className='w-full relative'>
         <div className='w-full h-[30vh] md:h-[50vh] lg:h-[80vh] bg-slate-300 overflow-clip rounded-lg'>
@@ -31,6 +41,7 @@ function AboutPage() {
         </div>
       </section>
     </div>
+    </>
   )
 }
 
