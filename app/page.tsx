@@ -58,7 +58,7 @@ export default async function Home() {
             alt='Artwork images' 
             width={100} 
             height={100} />
-            <h1 className='absolute text-secondary bottom-0 left-1 text-3xl font-black uppercase group-hover:text-4xl transition-all'>{artwork.title}</h1>
+            <h1 className='absolute text-secondary bottom-0 left-1 text-3xl font-black uppercase group-hover:text-4xl transition-all drop-shadow-sm'>{artwork.title}</h1>
           </Link>
         ))
       }

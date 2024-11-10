@@ -68,7 +68,7 @@ module.exports = {
       },
       animation: {
         "nav-up": "nav-up 300ms ease-in-out forwards",
-        "nav-down": "nav-down 300ms ease-in-out",
+        "nav-down": "nav-down 300ms ease-in-out forwards",
       },
     },
   },
