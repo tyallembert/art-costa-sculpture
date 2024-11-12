@@ -63,8 +63,8 @@ async function SculpturePage({params}: Props) {
         <meta property="og:description" content={artwork.description} />
         <meta property="og:url" content={`https://artcostasculpture.com/${artwork.folder_path}`} />
       </Head>
-        <div className='flex'>
-          <div className='grid gap-2 w-1/2 p-5'>
+        <div className='flex flex-col-reverse md:flex-row'>
+          <div className='grid gap-2 md:w-1/2 p-5'>
           {
               artwork.images.map((image: string, index: number) => (
                   <Image 
@@ -78,10 +78,10 @@ async function SculpturePage({params}: Props) {
               ))
           }
           </div>
-          <div className='sticky h-screen w-1/2 top-0 p-5'>
-              <h2 className='font-bold text-2xl'>{artwork.title}</h2>
+          <div className='md:sticky md:h-screen md:w-1/2 top-0 p-5'>
+              <h2 className='font-bold text-2xl md:text-4xl'>{artwork.title}</h2>
               <p>{artwork.description}</p>
-              <div className='absolute bottom-0 flex flex-wrap gap-5 w-full p-5'>
+              <div className='hidden absolute bottom-0 md:flex flex-wrap gap-5 w-full p-5'>
                   {
                       allArtworks?.map((art: {title:string, folder_path:string}, index: number) => (
                           <Link 
@@ -92,6 +92,7 @@ async function SculpturePage({params}: Props) {
                   }
               </div>
           </div>
+          
       </div>
       </>
     )

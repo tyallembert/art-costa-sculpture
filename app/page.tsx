@@ -63,7 +63,7 @@ export default async function Home() {
         artworksWithImages.map((artwork: Artwork) => (
           <Link href={`/${artwork.folder_path}`} key={artwork.id} className='relative w-full group'>
             <Image 
-            className='w-full mb-3 h-auto rounded-md opacity-85 group-hover:opacity-100 transition-opacity'
+            className='w-full mb-3 h-auto rounded-md md:opacity-85 group-hover:opacity-100 transition-opacity'
             src={artwork.images[0]} 
             alt='Artwork images' 
             width={100} 
