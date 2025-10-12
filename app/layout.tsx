@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
 import "./globals.css"
-import Navigation from "@/components/Navigation"
-import Footer from "@/components/Footer"
+import Script from 'next/script'
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -52,6 +51,20 @@ export default function RootLayout({
       lang="en"
       className="bg-background text-foreground transition-colors duration-300"
     >
+      <head>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-QHW64SJFPP"
+          strategy="afterInteractive"
+        />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-QHW64SJFPP', { page_path: window.location.pathname });
+          `}
+        </Script>
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >

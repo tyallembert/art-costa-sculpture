@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 
-type SupabaseImage = { name: string };
 type Artwork = { id: string | number; title: string; folder_path: string; images?: string[] };
 
 export const metadata = {
