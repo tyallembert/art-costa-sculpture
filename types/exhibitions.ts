@@ -1,4 +1,4 @@
-type Exhibition = {
+export type Exhibition = {
     id: number,
     created_at: string,
     title: string,

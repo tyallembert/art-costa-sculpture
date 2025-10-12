@@ -1,9 +1,11 @@
 import React from 'react';
-import { supabase } from '@/utils/supabase/server';
+import { createClient } from '@/utils/supabase/server';
 import ExhibitionContent from '@/components/ExhibitionContent';
 import Head from 'next/head';
+import { Exhibition } from '@/types/exhibitions';
 
 async function ExhibitionsPage() {
+  const supabase = await createClient();
   const { data } = await supabase.from("exhibitions").select()
   const vtExhibitions: Exhibition[] = data?.filter(
     (exhibition) => exhibition.location.includes("VT")

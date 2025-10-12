@@ -1,41 +1,8 @@
 import React from 'react'
-import { supabase } from '@/utils/supabase/server';
+import { createClient } from '@/utils/supabase/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import Head from 'next/head';
-
-async function getImages(folderName: string) {
-    try {
-      // Fetch all images for the project folder
-      const { data: images, error } = await supabase
-        .storage
-        .from("sculpture-images")
-        .list(folderName, {
-          limit: 100,
-          offset: 0,
-          sortBy: { column: 'name', order: 'asc' },
-        });
-  
-      if (error) {
-        console.error("Error fetching images:", error);
-        return [];
-      }
-  
-      // Extract image names and get public urls
-      const allImageLinks = images.map((image: SupabaseImage) => {
-        const { data } = supabase
-          .storage
-          .from('sculpture-images')
-          .getPublicUrl(`${folderName}/${image.name}`)
-        return data.publicUrl;
-      });
-      // return all images for that sculptures
-      return allImageLinks;
-    } catch (err) {
-      console.error("Unexpected error:", err);
-      return [];
-    }
-}
 
 type Props = {
     params: {sculptureName: string}
@@ -43,6 +10,7 @@ type Props = {
 
 async function SculpturePage({params}: Props) {
     // query all artwork
+    const supabase = await createClient();
     const { data } = await supabase.from("artworks")
     .select()
     .eq("folder_path", params.sculptureName)
@@ -54,6 +22,40 @@ async function SculpturePage({params}: Props) {
     // fetch all atworks titles and links for bottom nav
     const {data: allArtworks} = await supabase.from("artworks")
     .select("title, folder_path")
+
+    async function getImages(folderName: string) {
+      try {
+        // Fetch all images for the project folder
+        const supabase = await createClient();
+        const { data: images, error } = await supabase
+          .storage
+          .from("sculpture-images")
+          .list(folderName, {
+            limit: 100,
+            offset: 0,
+            sortBy: { column: 'name', order: 'asc' },
+          });
+    
+        if (error) {
+          console.error("Error fetching images:", error);
+          return [];
+        }
+    
+        // Extract image names and get public urls
+        const allImageLinks = images.map((image: SupabaseImage) => {
+          const { data } = supabase
+            .storage
+            .from('sculpture-images')
+            .getPublicUrl(`${folderName}/${image.name}`)
+          return data.publicUrl;
+        });
+        // return all images for that sculptures
+        return allImageLinks;
+      } catch (err) {
+        console.error("Unexpected error:", err);
+        return [];
+      }
+    }
     return (
       <>
       <Head>

@@ -17,7 +17,7 @@ function AboutPage() {
       <section className='w-full relative'>
         <div className='w-full h-[30vh] md:h-[50vh] lg:h-[80vh] bg-slate-300 overflow-clip rounded-lg'>
           <Image className='w-full h-auto -translate-y-20'
-          src={"https://zrjbqnswrzlphcrvwqcg.supabase.co/storage/v1/object/public/other-images/art_sitting.jpeg"}
+          src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/other-images/art_sitting.jpeg`}
           alt="art sitting"
           width={1500}
           height={100}
@@ -33,7 +33,7 @@ function AboutPage() {
         </div>
         <div className='w-full lg:w-1/3'>
           <Image className='w-full h-auto rounded-md'
-            src={"https://zrjbqnswrzlphcrvwqcg.supabase.co/storage/v1/object/public/other-images/art_sign.jpg"}
+            src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/other-images/art_sign.jpg`}
             alt="art sitting"
             width={800}
             height={100}

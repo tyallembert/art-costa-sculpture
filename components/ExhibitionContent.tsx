@@ -1,4 +1,5 @@
 import React from 'react'
+import { Exhibition } from '@/types/exhibitions'
 
 type Props = {
     exhibitions: Exhibition[]

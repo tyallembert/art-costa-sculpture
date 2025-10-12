@@ -15,7 +15,7 @@ function Footer() {
           <p>Want to get in touch?</p>
           <Link href={'/contact'} className='text-center text-lg p-4 rounded-lg bg-accent'>Contact Now!</Link>
         </div>
-        <p className='w-full text-sm text-center'>© 2024 Art Costa Cardboard Sculpture</p>
+        <p className="w-full text-sm text-center">© {new Date().getFullYear()} Art Costa Cardboard Sculpture</p>
     </footer>
   )
 }

@@ -2,7 +2,7 @@ const { fontFamily } = require("tailwindcss/defaultTheme")
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["class"],
+  darkMode: "media",
   content: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
   theme: {
   	container: {
@@ -84,7 +84,13 @@ module.exports = {
   		animation: {
   			'nav-up': 'nav-up 300ms ease-in-out forwards',
   			'nav-down': 'nav-down 300ms ease-in-out forwards'
-  		}
+  		},
+		textShadow: {
+        none: 'none',
+        sm: '0 1px 1px rgb(0 0 0 / 0.15)',
+        md: '0 2px 4px rgb(0 0 0 / 0.25)',
+        lg: '0 4px 8px rgb(0 0 0 / 0.35)'
+      }
   	}
   },
   plugins: [require("tailwindcss-animate")],
