@@ -79,11 +79,33 @@ module.exports = {
   				to: {
   					transform: 'translateY(-100%)'
   				}
-  			}
+  			},
+			"toast-in": {
+				"0%": {
+					opacity: 0,
+					transform: "translateY(16px) scale(0.95)",
+				},
+				"100%": {
+					opacity: 1,
+					transform: "translateY(0) scale(1)",
+				},
+				},
+			"toast-out": {
+				"0%": {
+					opacity: 1,
+					transform: "translateY(0) scale(1)",
+				},
+				"100%": {
+					opacity: 0,
+					transform: "translateY(16px) scale(0.95)",
+				},
+			},
   		},
   		animation: {
   			'nav-up': 'nav-up 300ms ease-in-out forwards',
-  			'nav-down': 'nav-down 300ms ease-in-out forwards'
+  			'nav-down': 'nav-down 300ms ease-in-out forwards',
+			"toast-in": "toast-in 0.25s ease-out forwards",
+        	"toast-out": "toast-out 0.3s ease-in forwards",
   		},
 		textShadow: {
         none: 'none',

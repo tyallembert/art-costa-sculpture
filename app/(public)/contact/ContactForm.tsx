@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { sendContactEmail } from "./actions";
+import { useToast } from "@/components/Toast";
 
 export default function ContactForm() {
+  const { showToast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -13,40 +16,71 @@ export default function ContactForm() {
     projectDescription: "",
   });
 
-  const [status, setStatus] = useState<{ type: "success" | "error" | null; message: string }>({
-    type: null,
-    message: "",
-  });
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus({ type: null, message: "" });
+    setIsSubmitting(true);
 
-    const result = await sendContactEmail(formData);
+    try {
+      const response = await fetch(
+        "https://formsubmit.co/ajax/42fb2a62f40de4bdc6afd1ee5efee8c7",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            ...formData,
+            _captcha: false,
+            _template: "table",
+          }),
+        }
+      );
 
-    if (result.success) {
-      setStatus({ type: "success", message: "Your message has been sent successfully!" });
-      setFormData({
-        firstName: "",
-        lastName: "",
-        email: "",
-        phone: "",
-        subject: "",
-        projectDescription: "",
-      });
-    } else {
-      setStatus({ type: "error", message: "Something went wrong. Please try again later." });
+      const data = await response.json();
+
+      if (data.success === "true") {
+        showToast("success", "Your message has been sent successfully!");
+
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          phone: "",
+          subject: "",
+          projectDescription: "",
+        });
+      } else {
+        throw new Error(data.message || "Submission failed");
+      }
+    } catch (error) {
+      console.error("FormSubmit error:", error);
+      showToast("error", "Something went wrong. Please try again later.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-card text-card-foreground rounded-lg">
+    <div className="relative max-w-md mx-auto p-6 bg-card text-card-foreground rounded-lg">
       <h2 className="text-2xl font-bold mb-4">Contact</h2>
+
+      {/* Loading Overlay */}
+      {isSubmitting && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-lg">
+          <div className="flex items-center gap-3 bg-background px-5 py-4 rounded-xl shadow-lg animate-fade-in">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <span className="text-sm font-medium">Sending…</span>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-2">
         {[
@@ -59,7 +93,9 @@ export default function ContactForm() {
           <div
             key={field.name}
             className={`flex flex-col ${
-              ["email", "phone", "subject"].includes(field.name) ? "col-span-2" : "col-span-1"
+              ["email", "phone", "subject"].includes(field.name)
+                ? "col-span-2"
+                : "col-span-1"
             }`}
           >
             <label htmlFor={field.name} className="text-sm font-medium">
@@ -73,6 +109,7 @@ export default function ContactForm() {
               onChange={handleChange}
               className="mt-1 p-2 border rounded-md"
               required
+              disabled={isSubmitting}
             />
           </div>
         ))}
@@ -89,26 +126,18 @@ export default function ContactForm() {
             rows={4}
             className="mt-1 p-2 border rounded-md"
             required
+            disabled={isSubmitting}
           />
         </div>
 
         <button
           type="submit"
-          className="col-span-2 w-full bg-primary text-primary-foreground p-2 rounded-md hover:opacity-90 transition"
+          disabled={isSubmitting}
+          className="col-span-2 w-full bg-primary text-primary-foreground p-2 rounded-md hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          Submit
+          {isSubmitting ? "Sending…" : "Submit"}
         </button>
       </form>
-
-      {status.message && (
-        <p
-          className={`mt-4 text-center font-medium ${
-            status.type === "success" ? "text-green-600" : "text-red-600"
-          }`}
-        >
-          {status.message}
-        </p>
-      )}
     </div>
   );
-};
+}
