@@ -141,3 +141,28 @@ export async function getAllArtworksWithImages(): Promise<Artwork[]> {
 
   return artworksWithImages;
 }
+
+type Exhibition = {
+  id: number;
+  created_at: string;
+  title: string;
+  location: string;
+  date: string;
+};
+
+// Cached function to get all exhibitions
+export const getAllExhibitions = unstable_cache(
+  async (): Promise<Exhibition[]> => {
+    const supabase = createCacheableClient();
+    const { data, error } = await supabase.from('exhibitions').select();
+
+    if (error) {
+      console.error('Error fetching exhibitions:', error);
+      return [];
+    }
+
+    return data || [];
+  },
+  ['all-exhibitions'],
+  { revalidate: 3600, tags: ['exhibitions'] }
+);
