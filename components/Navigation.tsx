@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 import Logo from './Logo';
 
 const navItems = [
-  { href: '/', label: 'Work' },
+  { href: '/', label: 'Home' },
+  { href: '/work', label: 'Work' },
   { href: '/about', label: 'About' },
   { href: '/exhibitions', label: 'Exhibitions' },
   { href: '/contact', label: 'Contact' },
@@ -48,7 +49,7 @@ export default function Navigation() {
   const activeIndex = getActiveIndex();
 
   return (
-    <div className='flex justify-between items-center w-full border py-3 px-10'>
+    <div className='flex justify-between items-center w-full border py-3 px-10 bg-background'>
         <Logo />
         <nav ref={navRef} className='md:flex gap-10 mr-5 hidden relative'>
             <div

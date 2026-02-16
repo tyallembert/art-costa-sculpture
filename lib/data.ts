@@ -128,9 +128,33 @@ export const getImagesForFolder = unstable_cache(
   { revalidate: 3600, tags: ['images'] }
 );
 
-// Get all artworks with their images (for homepage)
+// Get all artworks with their images (for gallery page)
 export async function getAllArtworksWithImages(): Promise<Artwork[]> {
   const artworks = await getAllArtworks();
+
+  const artworksWithImages = await Promise.all(
+    artworks.map(async (artwork) => {
+      const images = await getImagesForFolder(artwork.folder_path);
+      return { ...artwork, images };
+    })
+  );
+
+  return artworksWithImages;
+}
+
+// Get recent artworks with images (for homepage)
+export async function getRecentArtworks(limit: number = 3): Promise<Artwork[]> {
+  const supabase = createCacheableClient();
+  const { data: artworks, error } = await supabase
+    .from('artworks')
+    .select()
+    .order('id', { ascending: false })
+    .limit(limit);
+
+  if (error || !artworks) {
+    console.error('Error fetching recent artworks:', error);
+    return [];
+  }
 
   const artworksWithImages = await Promise.all(
     artworks.map(async (artwork) => {
@@ -276,5 +300,47 @@ export const getContactInfo = unstable_cache(
     };
   },
   ['contact-info'],
+  { revalidate: 3600, tags: ['site-content'] }
+);
+
+type HomeContent = {
+  id: number;
+  intro_headline: string;
+  intro_description: string;
+  updated_at: string;
+};
+
+// Default home content (fallback if database is empty)
+const defaultHomeContent: HomeContent = {
+  id: 1,
+  intro_headline: 'Transforming Cardboard into Art',
+  intro_description:
+    'From his studio in Putney, Vermont, Art Costa creates striking sculptures entirely from recycled cardboard. Each piece celebrates the hidden beauty in everyday materials, proving that art can be both sustainable and extraordinary.',
+  updated_at: new Date().toISOString(),
+};
+
+// Cached function to get home page content
+export const getHomeContent = unstable_cache(
+  async (): Promise<HomeContent> => {
+    const supabase = createCacheableClient();
+    const { data, error } = await supabase
+      .from('site_content')
+      .select()
+      .eq('type', 'home')
+      .single();
+
+    if (error || !data) {
+      console.log('Using default home content');
+      return defaultHomeContent;
+    }
+
+    return {
+      id: data.id,
+      intro_headline: data.content?.intro_headline || defaultHomeContent.intro_headline,
+      intro_description: data.content?.intro_description || defaultHomeContent.intro_description,
+      updated_at: data.updated_at,
+    };
+  },
+  ['home-content'],
   { revalidate: 3600, tags: ['site-content'] }
 );
