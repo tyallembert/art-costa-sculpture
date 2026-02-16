@@ -6,19 +6,37 @@ import Link from 'next/link';
 import { getAllArtworksWithImages } from '@/lib/data';
 
 export const metadata: Metadata = {
-  title: 'Art Costa | Unique Cardboard Sculptures & Eco-Friendly Art',
+  title: 'Vermont Cardboard Sculptures | Eco-Friendly Art by Art Costa',
   description:
-    "Explore Art Costa's innovative cardboard sculptures, crafted from recycled materials. Discover unique, eco-friendly art pieces that transform cardboard into stunning, sustainable sculptures.",
-  keywords: ['Art Costa', 'cardboard sculptures', 'eco-friendly art', 'sustainable art'],
+    "Discover Art Costa's innovative cardboard sculptures in Putney, Vermont. Browse the complete collection of unique, sustainable sculptures crafted from recycled materials by this acclaimed Vermont artist.",
+  keywords: [
+    'Art Costa',
+    'Vermont sculpture',
+    'Vermont artist',
+    'cardboard sculptures',
+    'Putney Vermont art',
+    'eco-friendly art Vermont',
+    'sustainable sculpture',
+    'New England artist',
+    'recycled art',
+    'contemporary Vermont art',
+  ],
   alternates: {
     canonical: 'https://www.artcostasculpture.com/',
   },
   openGraph: {
     type: 'website',
     url: 'https://www.artcostasculpture.com/',
-    title: 'Art Costa | Unique Cardboard Sculptures & Eco-Friendly Art',
+    title: 'Art Costa | Vermont Cardboard Sculptor',
     description:
-      "Explore Art Costa's unique cardboard sculptures. Sustainable art made from recycled materials, crafted into beautiful, eco-friendly sculptures.",
+      "Explore Art Costa's unique cardboard sculptures from Putney, Vermont. Sustainable art made from recycled materials.",
+    images: ['/og-image.jpg'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Art Costa | Vermont Cardboard Sculptor',
+    description: "Browse unique recycled cardboard sculptures by Vermont artist Art Costa.",
+    images: ['/og-image.jpg'],
   },
 };
 

@@ -86,7 +86,7 @@ export async function createArtwork(formData: FormData): Promise<ActionResult> {
     }
 
     // Invalidate artwork cache so new artwork appears
-    revalidateTag('artworks');
+    revalidateTag('artworks', 'max');
 
     return { success: true, message: 'Project created successfully! Redirecting to edit page...' };
   } catch (err: any) {

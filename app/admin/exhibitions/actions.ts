@@ -29,7 +29,7 @@ export async function createExhibition(data: {
 
     if (error) return { success: false, message: error.message };
 
-    revalidateTag('exhibitions');
+    revalidateTag('exhibitions', 'max');
     return { success: true, id: newExhibition.id };
   } catch (err: any) {
     return { success: false, message: err.message || 'Unexpected error' };
@@ -51,7 +51,7 @@ export async function updateExhibition(exhibition: Exhibition): Promise<ActionRe
 
     if (error) return { success: false, message: error.message };
 
-    revalidateTag('exhibitions');
+    revalidateTag('exhibitions', 'max');
     return { success: true };
   } catch (err: any) {
     return { success: false, message: err.message || 'Unexpected error' };
@@ -66,7 +66,7 @@ export async function deleteExhibition(id: number): Promise<ActionResult> {
 
     if (error) return { success: false, message: error.message };
 
-    revalidateTag('exhibitions');
+    revalidateTag('exhibitions', 'max');
     return { success: true };
   } catch (err: any) {
     return { success: false, message: err.message || 'Unexpected error' };

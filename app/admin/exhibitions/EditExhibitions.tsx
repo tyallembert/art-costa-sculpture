@@ -96,10 +96,11 @@ export default function AdminExhibitionsPage({ exhibitions }: { exhibitions: Exh
     const result = await createExhibition(newExhibition);
 
     if (result.success && result.id) {
+      const newId = result.id;
       setExhibitionList((prev) => [
         ...prev,
         {
-          id: result.id,
+          id: newId,
           title: newExhibition.title,
           location: newExhibition.location,
           date: newExhibition.date,

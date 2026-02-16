@@ -5,22 +5,37 @@ import { getContactInfo } from '@/lib/data';
 import { Mail, Phone, MapPin } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Contact Art Costa | Cardboard Sculpture Inquiries',
+  title: 'Contact Vermont Sculptor Art Costa | Commissions & Inquiries',
   description:
-    'Contact Art Costa for inquiries about exhibitions, commissions, or collaborations in cardboard sculpture. Connect with an artist dedicated to sustainable, eco-friendly art.',
+    'Contact Art Costa in Putney, Vermont for sculpture commissions, exhibition inquiries, or collaborations. Connect with this Vermont artist about custom cardboard sculptures and sustainable art projects.',
   keywords: [
     'Contact Art Costa',
-    'sculpture inquiries',
-    'art commissions',
+    'Vermont sculptor contact',
+    'commission sculpture Vermont',
+    'custom art Vermont',
+    'Vermont art inquiries',
+    'Putney VT artist',
+    'sculpture commissions',
     'sustainable art collaborations',
+    'New England artist contact',
   ],
+  alternates: {
+    canonical: 'https://www.artcostasculpture.com/contact',
+  },
   openGraph: {
-    title: 'Contact Art Costa | Cardboard Sculpture Inquiries',
+    title: 'Contact Art Costa | Vermont Sculptor',
     description:
-      'Get in touch with Art Costa for sculpture commissions, exhibitions, and collaboration opportunities.',
-    url: 'https://artcostasculpture.com/contact',
+      'Get in touch with Vermont sculptor Art Costa for commissions, exhibitions, and collaborations.',
+    url: 'https://www.artcostasculpture.com/contact',
     siteName: 'Art Costa Sculpture',
     type: 'website',
+    images: ['/og-image.jpg'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact Vermont Sculptor Art Costa',
+    description: 'Reach out to Art Costa about sculpture commissions and inquiries.',
+    images: ['/og-image.jpg'],
   },
 };
 

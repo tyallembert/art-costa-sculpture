@@ -63,7 +63,7 @@ export async function updateAboutContent(formData: FormData): Promise<UpdateResu
       return { success: false, message: error.message };
     }
 
-    revalidateTag('site-content');
+    revalidateTag('site-content', 'max');
     return { success: true, message: 'About page updated successfully!' };
   } catch (err: any) {
     console.error('Unexpected error:', err);

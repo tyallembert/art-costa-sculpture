@@ -77,7 +77,7 @@ export async function updateArtwork(formData: FormData): Promise<ActionResult> {
     }
 
     // Invalidate artwork cache so changes appear on public pages
-    revalidateTag('artworks');
+    revalidateTag('artworks', 'max');
     revalidatePath('/admin');
 
     return { success: true, message: 'Project updated successfully!' };
@@ -165,8 +165,8 @@ export async function deleteArtwork(
     }
 
     // Invalidate artwork and image caches
-    revalidateTag('artworks');
-    revalidateTag('images');
+    revalidateTag('artworks', 'max');
+    revalidateTag('images', 'max');
     revalidatePath('/admin');
 
     return { success: true, message: `"${existing.title}" has been deleted successfully.` };

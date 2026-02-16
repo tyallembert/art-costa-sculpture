@@ -5,15 +5,38 @@ import { Metadata } from 'next';
 import { getAllExhibitions } from '@/lib/data';
 
 export const metadata: Metadata = {
-  title: 'Art Costa Exhibitions | Cardboard Sculptures on Display',
+  title: 'Art Exhibitions in Vermont | Art Costa Cardboard Sculptures',
   description:
-    "View Art Costa's cardboard sculptures in exhibitions worldwide. Discover upcoming events, past shows, and locations to see his sustainable sculptures.",
-  keywords: ['Art Costa exhibitions', 'cardboard sculpture shows', 'art exhibitions', 'sustainable art'],
+    "See Art Costa's cardboard sculptures on display at galleries and exhibitions in Vermont and beyond. View past shows in Putney, Burlington, and galleries throughout New England.",
+  keywords: [
+    'Art Costa exhibitions',
+    'Vermont art exhibitions',
+    'Vermont gallery shows',
+    'sculpture exhibitions Vermont',
+    'Putney art gallery',
+    'New England art shows',
+    'cardboard sculpture shows',
+    'sustainable art exhibitions',
+    'Vermont museum exhibitions',
+    'contemporary art Vermont',
+  ],
+  alternates: {
+    canonical: 'https://www.artcostasculpture.com/exhibitions',
+  },
   openGraph: {
-    title: 'Art Costa Exhibitions | Cardboard Sculptures on Display',
+    title: 'Art Costa Exhibitions | Vermont Sculpture Shows',
     description:
-      "Discover Art Costa's cardboard sculptures at exhibitions near you. Upcoming shows, past events, and opportunities to experience eco-friendly art.",
-    url: 'https://artcostasculpture.com/exhibitions',
+      "View Art Costa's cardboard sculptures at exhibitions throughout Vermont and New England. Past shows and gallery appearances.",
+    url: 'https://www.artcostasculpture.com/exhibitions',
+    siteName: 'Art Costa Sculpture',
+    type: 'website',
+    images: ['/og-image.jpg'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Art Costa Exhibitions | Vermont Art Shows',
+    description: 'See where Art Costa cardboard sculptures have been exhibited in Vermont and beyond.',
+    images: ['/og-image.jpg'],
   },
 };
 

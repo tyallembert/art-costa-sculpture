@@ -52,7 +52,7 @@ export async function updateContactInfo(formData: FormData): Promise<UpdateResul
       return { success: false, message: error.message };
     }
 
-    revalidateTag('site-content');
+    revalidateTag('site-content', 'max');
     return { success: true, message: 'Contact info updated successfully!' };
   } catch (err: any) {
     console.error('Unexpected error:', err);

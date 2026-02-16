@@ -4,23 +4,39 @@ import type { Metadata } from 'next';
 import { getAboutContent } from '@/lib/data';
 
 export const metadata: Metadata = {
-  title: 'About Art Costa | Sustainable Cardboard Sculptures',
+  title: 'About Art Costa | Vermont Cardboard Sculptor in Putney, VT',
   description:
-    'Learn about Art Costa, a cardboard sculptor committed to sustainability and innovative art. Discover his journey, inspirations, and eco-friendly art philosophy.',
+    'Meet Art Costa, a Vermont-based sculptor creating stunning cardboard art in Putney, VT. Learn about his journey from California to Vermont, his sustainable art philosophy, and his commitment to eco-friendly sculpture.',
   keywords: [
     'Art Costa',
-    'cardboard sculptures',
-    'sustainable artist',
-    'eco-friendly art',
-    'recycled materials',
+    'Art Costa biography',
+    'Vermont sculptor',
+    'Vermont artist biography',
+    'Putney Vermont artist',
+    'cardboard sculptor',
+    'sustainable artist Vermont',
+    'eco-friendly artist',
+    'recycled materials artist',
+    'New England sculptor',
+    'Vermont art studio',
   ],
+  alternates: {
+    canonical: 'https://www.artcostasculpture.com/about',
+  },
   openGraph: {
-    title: 'About Art Costa | Sustainable Cardboard Sculptures',
+    title: 'About Art Costa | Vermont Cardboard Sculptor',
     description:
-      'Learn about Art Costa, an eco-conscious artist transforming recycled cardboard into stunning sculptures.',
-    url: 'https://artcostasculpture.com/about',
+      'Meet Art Costa, a Vermont-based artist transforming recycled cardboard into stunning sculptures from his studio in Putney, VT.',
+    url: 'https://www.artcostasculpture.com/about',
     siteName: 'Art Costa Sculpture',
-    type: 'website',
+    type: 'profile',
+    images: ['/og-image.jpg'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Art Costa | Vermont Sculptor',
+    description: 'Meet Vermont cardboard sculptor Art Costa and discover his sustainable art journey.',
+    images: ['/og-image.jpg'],
   },
 };
 

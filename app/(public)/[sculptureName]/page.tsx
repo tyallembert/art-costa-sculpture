@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import Script from 'next/script';
 import { CalendarCheck } from 'lucide-react';
 import { Metadata } from 'next';
 import { getArtworkByFolderPath, getImagesForFolder, getArtworkNavList } from '@/lib/data';
@@ -19,14 +20,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const year = artwork.year ? new Date(artwork.year).getFullYear() : null;
+  const yearText = year ? ` (${year})` : '';
+
   return {
-    title: `${artwork.title} by Art Costa | Cardboard Sculpture`,
-    description: artwork.description,
+    title: `${artwork.title}${yearText} | Vermont Cardboard Sculpture by Art Costa`,
+    description: `${artwork.description} View this unique cardboard sculpture by Vermont artist Art Costa, crafted from recycled materials in Putney, VT.`,
+    keywords: [
+      artwork.title,
+      'Art Costa',
+      'cardboard sculpture',
+      'Vermont sculpture',
+      'Vermont artist',
+      'recycled art',
+      'sustainable sculpture',
+      'Putney Vermont art',
+      'contemporary sculpture',
+    ],
+    alternates: {
+      canonical: `https://www.artcostasculpture.com/${artwork.folder_path}`,
+    },
     openGraph: {
-      title: `${artwork.title} by Art Costa`,
+      title: `${artwork.title} by Art Costa | Vermont Sculpture`,
       description: artwork.description,
-      url: `https://artcostasculpture.com/${artwork.folder_path}`,
-      type: 'website',
+      url: `https://www.artcostasculpture.com/${artwork.folder_path}`,
+      type: 'article',
+      images: ['/og-image.jpg'],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${artwork.title} | Art Costa Sculpture`,
+      description: artwork.description,
+      images: ['/og-image.jpg'],
     },
   };
 }
@@ -43,8 +68,48 @@ async function SculpturePage({ params }: Props) {
   const artwork = { ...data, images };
   const allArtworks = await getArtworkNavList();
 
+  // JSON-LD structured data for this specific artwork
+  const artworkJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "VisualArtwork",
+    name: artwork.title,
+    description: artwork.description,
+    url: `https://www.artcostasculpture.com/${artwork.folder_path}`,
+    image: artwork.images[0] || '/og-image.jpg',
+    artform: "Sculpture",
+    artMedium: "Recycled Cardboard",
+    artworkSurface: "Cardboard",
+    creator: {
+      "@type": "Person",
+      name: "Art Costa",
+      url: "https://www.artcostasculpture.com",
+      workLocation: {
+        "@type": "Place",
+        name: "Putney, Vermont",
+      },
+    },
+    ...(artwork.year && {
+      dateCreated: new Date(artwork.year).getFullYear().toString(),
+    }),
+    locationCreated: {
+      "@type": "Place",
+      name: "Putney, Vermont, USA",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Putney",
+        addressRegion: "VT",
+        addressCountry: "US",
+      },
+    },
+  };
+
   return (
     <>
+      <Script
+        id={`artwork-jsonld-${artwork.folder_path}`}
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(artworkJsonLd) }}
+      />
       {/* Back Button */}
       <div className="p-5">
         <Link
