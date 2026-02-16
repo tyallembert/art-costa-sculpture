@@ -1,7 +1,7 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export async function updateArtwork(formData: FormData) {
   const id = formData.get('id') as string;
@@ -21,6 +21,8 @@ export async function updateArtwork(formData: FormData) {
       return { success: false, message: 'Failed to update artwork.' };
     }
 
+    // Invalidate artwork cache so changes appear on public pages
+    revalidateTag('artworks');
     revalidatePath('/admin');
     return { success: true, message: 'Artwork updated successfully.' };
   } catch (err) {
@@ -49,8 +51,11 @@ export async function deleteArtwork(id: string, folderPath: string, images: stri
       return { success: false, message: 'Failed to delete artwork.' };
     }
 
+    // Invalidate artwork and image caches
+    revalidateTag('artworks');
+    revalidateTag('images');
     revalidatePath('/admin');
-    return { success: true, message: 'Artwork deleted successfully.' }; 
+    return { success: true, message: 'Artwork deleted successfully.' };
   } catch (err) {
     console.error('Unexpected error deleting artwork:', err);
     return { success: false, message: 'Unexpected error occurred.' };

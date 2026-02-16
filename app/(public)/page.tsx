@@ -3,19 +3,7 @@
 import type { Metadata, Viewport } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { createClient } from '@/utils/supabase/server';
-
-// If you have these types elsewhere, keep them imported from your types file
-type SupabaseImage = {
-  name: string;
-};
-
-type Artwork = {
-  id: string | number;
-  title: string;
-  folder_path: string;
-  images?: string[];
-};
+import { getAllArtworksWithImages } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'Art Costa | Unique Cardboard Sculptures & Eco-Friendly Art',
@@ -42,56 +30,7 @@ export const viewport: Viewport = {
 };
 
 export default async function Home() {
-  // Query all artwork
-  const supabase = await createClient()
-  const { data: artworks, error } = await supabase.from('artworks').select();
-
-  if (error) {
-    console.error('Error fetching artworks:', error);
-  }
-
-  const safeArtworks: Artwork[] = Array.isArray(artworks) ? artworks : [];
-
-  // Fetch images for each artwork concurrently
-  const artworksWithImages = await Promise.all(
-    safeArtworks.map(async (artwork: Artwork) => {
-      const images = await getImages(artwork.folder_path);
-      return { ...artwork, images };
-    })
-  );
-
-  // Fetch all images for a given folder
-  async function getImages(folderName: string): Promise<string[]> {
-    try {
-      const { data: images, error } = await supabase
-        .storage
-        .from('sculpture-images')
-        .list(folderName, {
-          limit: 100,
-          offset: 0,
-          sortBy: { column: 'name', order: 'asc' },
-        });
-
-      if (error || !images) {
-        console.error('Error fetching images:', error);
-        return [];
-      }
-
-      // Map image names to public URLs
-      const allImageLinks = images.map((image: SupabaseImage) => {
-        const { data } = supabase
-          .storage
-          .from('sculpture-images')
-          .getPublicUrl(`${folderName}/${image.name}`);
-        return data.publicUrl;
-      });
-
-      return allImageLinks;
-    } catch (err) {
-      console.error('Unexpected error:', err);
-      return [];
-    }
-  }
+  const artworksWithImages = await getAllArtworksWithImages();
 
   return (
     <div className="columns-1 md:columns-2 lg:columns-3 gap-4 mx-8 mt-6">

@@ -1,103 +1,126 @@
-import React from 'react'
-import { createClient } from '@/utils/supabase/server';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import Head from 'next/head';
+import { CalendarCheck } from 'lucide-react';
+import { Metadata } from 'next';
+import { getArtworkByFolderPath, getImagesForFolder, getArtworkNavList } from '@/lib/data';
 
 type Props = {
-    params: {sculptureName: string}
+  params: Promise<{ sculptureName: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { sculptureName } = await params;
+  const artwork = await getArtworkByFolderPath(sculptureName);
+
+  if (!artwork) {
+    return {
+      title: 'Sculpture Not Found | Art Costa',
+    };
+  }
+
+  return {
+    title: `${artwork.title} by Art Costa | Cardboard Sculpture`,
+    description: artwork.description,
+    openGraph: {
+      title: `${artwork.title} by Art Costa`,
+      description: artwork.description,
+      url: `https://artcostasculpture.com/${artwork.folder_path}`,
+      type: 'website',
+    },
+  };
 }
 
-async function SculpturePage({params}: Props) {
-    // query all artwork
-    const supabase = await createClient();
-    const { data } = await supabase.from("artworks")
-    .select()
-    .eq("folder_path", params.sculptureName)
-    .single();
+async function SculpturePage({ params }: Props) {
+  const { sculptureName } = await params;
+  const data = await getArtworkByFolderPath(sculptureName);
 
-    const images = await getImages(data.folder_path);
-    const artwork = {...data, images}
+  if (!data) {
+    return <div className="p-5">Artwork not found</div>;
+  }
 
-    // fetch all atworks titles and links for bottom nav
-    const {data: allArtworks} = await supabase.from("artworks")
-    .select("title, folder_path")
+  const images = await getImagesForFolder(data.folder_path);
+  const artwork = { ...data, images };
+  const allArtworks = await getArtworkNavList();
 
-    async function getImages(folderName: string) {
-      try {
-        // Fetch all images for the project folder
-        const supabase = await createClient();
-        const { data: images, error } = await supabase
-          .storage
-          .from("sculpture-images")
-          .list(folderName, {
-            limit: 100,
-            offset: 0,
-            sortBy: { column: 'name', order: 'asc' },
-          });
-    
-        if (error) {
-          console.error("Error fetching images:", error);
-          return [];
-        }
-    
-        // Extract image names and get public urls
-        const allImageLinks = images.map((image: SupabaseImage) => {
-          const { data } = supabase
-            .storage
-            .from('sculpture-images')
-            .getPublicUrl(`${folderName}/${image.name}`)
-          return data.publicUrl;
-        });
-        // return all images for that sculptures
-        return allImageLinks;
-      } catch (err) {
-        console.error("Unexpected error:", err);
-        return [];
-      }
-    }
-    return (
-      <>
-      <Head>
-        <title>{artwork.title} by Art Costa | Cardboard Sculpture</title>
-        <meta name="description" content={artwork.description} />
-        <meta property="og:title" content={`${artwork.title} by Art Costa`} />
-        <meta property="og:description" content={artwork.description} />
-        <meta property="og:url" content={`https://artcostasculpture.com/${artwork.folder_path}`} />
-      </Head>
-        <div className='flex flex-col-reverse md:flex-row'>
-          <div className='grid gap-2 md:w-1/2 p-5'>
-          {
-              artwork.images.map((image: string, index: number) => (
-                  <Image 
-                  className='w-full rounded-md'
-                  src={image} 
-                  alt='sculpture'
-                  width={100}
-                  height={100}
-                  key={index}
-                  />
-              ))
-          }
-          </div>
-          <div className='md:sticky md:h-screen md:w-1/2 top-0 p-5'>
-              <h2 className='font-bold text-2xl md:text-4xl'>{artwork.title}</h2>
-              <p>{artwork.description}</p>
-              <div className='hidden absolute bottom-0 md:flex flex-wrap gap-5 w-full p-5'>
-                  {
-                      allArtworks?.map((art: {title:string, folder_path:string}, index: number) => (
-                          <Link 
-                          className={`font-medium hover:text-foreground transition-colors ${art.folder_path === params.sculptureName ? "text-muted-foreground": "text-muted"}`}
-                          key={index} 
-                          href={`/${art.folder_path}`}>{art.title}</Link>
-                      ))
-                  }
-              </div>
-          </div>
-          
+  return (
+    <>
+      {/* Back Button */}
+      <div className="p-5">
+        <Link
+          href="/"
+          className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 mr-2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+          Back to All Projects
+        </Link>
       </div>
-      </>
-    )
+
+      <div className="flex flex-col-reverse md:flex-row">
+        <div className="grid gap-2 md:w-1/2 p-5">
+          {artwork.images.map((image: string, index: number) => (
+            <Image
+              className="w-full rounded-lg"
+              src={image}
+              alt={`${artwork.title} - view ${index + 1}`}
+              width={800}
+              height={600}
+              key={index}
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
+          ))}
+        </div>
+
+        <div className="md:sticky md:h-screen md:w-1/2 top-0 p-5 flex flex-col">
+          <div className="flex-1">
+            <h2 className="font-bold text-2xl md:text-4xl">{artwork.title}</h2>
+
+            {/* Year display - only if it exists and is not null/empty */}
+            {artwork.year && (
+              <span className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">
+                <CalendarCheck className="w-4 h-4" />
+                {new Date(artwork.year).getFullYear()}
+              </span>
+            )}
+
+            <p className="mt-3">{artwork.description}</p>
+          </div>
+
+          {/* Bottom navigation links */}
+          <div className="hidden md:flex flex-wrap gap-5 w-full pt-10">
+            {allArtworks?.map(
+              (art: { title: string; folder_path: string }, index: number) => (
+                <Link
+                  className={`font-medium hover:text-foreground transition-colors ${
+                    art.folder_path === sculptureName
+                      ? 'text-muted-foreground'
+                      : 'text-muted-foreground/50'
+                  }`}
+                  key={index}
+                  href={`/${art.folder_path}`}
+                >
+                  {art.title}
+                </Link>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
 }
 
-export default SculpturePage
+export default SculpturePage;
