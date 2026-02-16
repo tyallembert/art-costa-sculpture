@@ -166,3 +166,115 @@ export const getAllExhibitions = unstable_cache(
   ['all-exhibitions'],
   { revalidate: 3600, tags: ['exhibitions'] }
 );
+
+type AboutContent = {
+  id: number;
+  title: string;
+  bio_paragraphs: string[];
+  hero_image_url: string;
+  secondary_image_url: string;
+  updated_at: string;
+};
+
+type ContactInfo = {
+  id: number;
+  heading: string;
+  tagline: string;
+  email: string;
+  phone: string;
+  address: string;
+  updated_at: string;
+};
+
+// Default about content (fallback if database is empty)
+const defaultAboutContent: AboutContent = {
+  id: 1,
+  title: 'Art Costa',
+  bio_paragraphs: [
+    "My sculptures are the results of a lifelong passion for the re-purposing of found objects and materials. Having grown up on a California dairy farm, nothing was ever wasted. Making my own toys with whatever was available graduated to the construction of art from whatever was free, or at least cheap at yard sales, influenced heavily by the California Funk art movement in the 1970's and '80's.",
+    'My current focus is on sculptures inspired by my interest in life forms we are finding in the deepest parts of the ocean. They are made of cardboard, scavenged from the back of appliance stores, in combination with natural materials and paper mache.',
+  ],
+  hero_image_url: '/storage/v1/object/public/other-images/art_sitting.jpeg',
+  secondary_image_url: '/storage/v1/object/public/other-images/art_sign.jpg',
+  updated_at: new Date().toISOString(),
+};
+
+// Default contact info (fallback if database is empty)
+const defaultContactInfo: ContactInfo = {
+  id: 1,
+  heading: 'Reach Out Now!',
+  tagline: "Every fold begins a story — let's create yours together.",
+  email: '',
+  phone: '',
+  address: '',
+  updated_at: new Date().toISOString(),
+};
+
+// Cached function to get about page content
+export const getAboutContent = unstable_cache(
+  async (): Promise<AboutContent> => {
+    const supabase = createCacheableClient();
+    const { data, error } = await supabase
+      .from('site_content')
+      .select()
+      .eq('type', 'about')
+      .single();
+
+    if (error || !data) {
+      console.log('Using default about content');
+      return defaultAboutContent;
+    }
+
+    // Handle both old format (bio_paragraph_1, bio_paragraph_2) and new format (bio_paragraphs array)
+    let bio_paragraphs: string[] = [];
+    if (Array.isArray(data.content?.bio_paragraphs)) {
+      bio_paragraphs = data.content.bio_paragraphs;
+    } else if (data.content?.bio_paragraph_1 || data.content?.bio_paragraph_2) {
+      // Legacy format support
+      if (data.content?.bio_paragraph_1) bio_paragraphs.push(data.content.bio_paragraph_1);
+      if (data.content?.bio_paragraph_2) bio_paragraphs.push(data.content.bio_paragraph_2);
+    } else {
+      bio_paragraphs = defaultAboutContent.bio_paragraphs;
+    }
+
+    return {
+      id: data.id,
+      title: data.content?.title || defaultAboutContent.title,
+      bio_paragraphs,
+      hero_image_url: data.content?.hero_image_url || defaultAboutContent.hero_image_url,
+      secondary_image_url: data.content?.secondary_image_url || defaultAboutContent.secondary_image_url,
+      updated_at: data.updated_at,
+    };
+  },
+  ['about-content'],
+  { revalidate: 3600, tags: ['site-content'] }
+);
+
+// Cached function to get contact info
+export const getContactInfo = unstable_cache(
+  async (): Promise<ContactInfo> => {
+    const supabase = createCacheableClient();
+    const { data, error } = await supabase
+      .from('site_content')
+      .select()
+      .eq('type', 'contact')
+      .single();
+
+    if (error || !data) {
+      console.log('Using default contact info');
+      return defaultContactInfo;
+    }
+
+    return {
+      id: data.id,
+      heading: data.content?.heading || defaultContactInfo.heading,
+      tagline: data.content?.tagline || defaultContactInfo.tagline,
+      email: data.content?.email || defaultContactInfo.email,
+      phone: data.content?.phone || defaultContactInfo.phone,
+      address: data.content?.address || defaultContactInfo.address,
+      updated_at: data.updated_at,
+    };
+  },
+  ['contact-info'],
+  { revalidate: 3600, tags: ['site-content'] }
+);
