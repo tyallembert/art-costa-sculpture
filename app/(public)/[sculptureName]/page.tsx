@@ -113,7 +113,7 @@ async function SculpturePage({ params }: Props) {
       {/* Back Button */}
       <div className="p-5">
         <Link
-          href="/"
+          href="/work"
           className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
         >
           <svg
