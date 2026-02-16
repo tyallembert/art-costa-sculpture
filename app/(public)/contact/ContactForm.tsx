@@ -27,10 +27,15 @@ export default function ContactForm() {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const formSubmitUrl = process.env.NEXT_PUBLIC_FORMSUBMIT_URL;
+    if (!formSubmitUrl) {
+      showToast("error", "Contact form is not configured. Please try again later.");
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
-      const response = await fetch(
-        "https://formsubmit.co/ajax/42fb2a62f40de4bdc6afd1ee5efee8c7",
-        {
+      const response = await fetch(formSubmitUrl, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
