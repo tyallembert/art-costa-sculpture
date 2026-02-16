@@ -73,7 +73,7 @@ export default function Navigation() {
         {/* Mobile Nav */}
         {
           showing ? (
-          <nav className={`absolute ${showing ? "animate-nav-down": "animate-nav-up"} top-0 left-0 w-full h-screen bg-secondary flex flex-col items-center justify-center gap-10 z-10 transition-all`}>
+          <nav className={`absolute ${showing ? "animate-nav-down": "animate-nav-up"} top-0 left-0 w-full h-screen bg-secondary flex flex-col items-center justify-center gap-10 z-50 transition-all`}>
               {navItems.map((item, index) => (
                 <Link
                   key={item.href}
@@ -91,7 +91,7 @@ export default function Navigation() {
           </nav>
           ): null
         }
-        <button className={`absolute top-5 right-4 w-8 h-8 md:hidden flex flex-col z-20 transition-all ${showing ? "gap-0": "gap-2"}`} onClick={() => setShowing(!showing)}>
+        <button className={`absolute top-5 right-4 w-8 h-8 md:hidden flex flex-col z-[60] transition-all ${showing ? "gap-0": "gap-2"}`} onClick={() => setShowing(!showing)}>
           <div className={`h-[3px] w-8 bg-primary rounded-full origin-center transition-all ${showing ? "rotate-45 absolute": ""}`}></div>
           <div className={`h-[3px] w-8 bg-primary rounded-full origin-center transition-all ${showing ? "-rotate-45 absolute": ""}`}></div>
           <div className={`h-[3px] w-8 bg-primary rounded-full ${showing ? "hidden": ""}`}></div>

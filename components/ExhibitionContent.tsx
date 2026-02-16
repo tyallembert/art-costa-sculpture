@@ -21,7 +21,7 @@ function ExhibitionContent({ exhibitions }: Props) {
 
       <div className="space-y-8">
         {sortedExhibitions.map((exhibition, index) => {
-          const year = new Date(exhibition.date).getFullYear();
+          const year = new Date(exhibition.date).getUTCFullYear();
           const isValidYear = !isNaN(year);
 
           return (

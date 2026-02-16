@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const year = artwork.year ? new Date(artwork.year).getFullYear() : null;
+  const year = artwork.year ? new Date(artwork.year).getUTCFullYear() : null;
   const yearText = year ? ` (${year})` : '';
 
   return {
@@ -89,7 +89,7 @@ async function SculpturePage({ params }: Props) {
       },
     },
     ...(artwork.year && {
-      dateCreated: new Date(artwork.year).getFullYear().toString(),
+      dateCreated: new Date(artwork.year).getUTCFullYear().toString(),
     }),
     locationCreated: {
       "@type": "Place",
@@ -157,7 +157,7 @@ async function SculpturePage({ params }: Props) {
             {artwork.year && (
               <span className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">
                 <CalendarCheck className="w-4 h-4" />
-                {new Date(artwork.year).getFullYear()}
+                {new Date(artwork.year).getUTCFullYear()}
               </span>
             )}
 
