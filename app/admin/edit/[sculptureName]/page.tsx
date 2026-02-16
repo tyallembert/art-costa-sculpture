@@ -1,23 +1,36 @@
-'use server';
-
 import { createClient } from '@/utils/supabase/server';
 import Link from 'next/link';
 import EditForm from './EditForm';
+import { ArrowLeft } from 'lucide-react';
 
-export default async function EditPage({ params }: { params: { sculptureName: string } }) {
+type Props = {
+  params: Promise<{ sculptureName: string }>;
+};
+
+export default async function EditPage({ params }: Props) {
+  const { sculptureName } = await params;
   const supabase = await createClient();
 
   // Fetch single artwork
   const { data: artwork, error } = await supabase
     .from('artworks')
     .select()
-    .eq('folder_path', params.sculptureName)
+    .eq('folder_path', sculptureName)
     .single();
 
   if (error || !artwork) {
     return (
-      <div className="p-8 text-red-500">
-        Failed to load artwork: {error?.message || 'Unknown error'}
+      <div className="p-8">
+        <div className="max-w-md mx-auto bg-red-500/10 border border-red-500/20 rounded-xl p-6 text-center">
+          <p className="text-red-500 font-medium">Failed to load artwork</p>
+          <p className="text-red-400 text-sm mt-1">{error?.message || 'Artwork not found'}</p>
+          <Link
+            href="/admin"
+            className="inline-block mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition"
+          >
+            Back to Projects
+          </Link>
+        </div>
       </div>
     );
   }
@@ -32,39 +45,41 @@ export default async function EditPage({ params }: { params: { sculptureName: st
   }
 
   const imageUrls =
-    images?.map((img) => {
-      const { data } = supabase.storage
-        .from('sculpture-images')
-        .getPublicUrl(`${artwork.folder_path}/${img.name}`);
-      return data.publicUrl;
-    }) ?? [];
+    images
+      ?.filter((img) => !img.name.startsWith('.'))
+      ?.map((img) => {
+        const { data } = supabase.storage
+          .from('sculpture-images')
+          .getPublicUrl(`${artwork.folder_path}/${img.name}`);
+        return data.publicUrl;
+      }) ?? [];
 
-  const serializableArtwork = JSON.parse(
-    JSON.stringify({
-      ...artwork,
-      images: imageUrls,
-    })
-  );
+  const serializableArtwork = {
+    id: artwork.id,
+    title: artwork.title,
+    description: artwork.description,
+    year: artwork.year,
+    folder_path: artwork.folder_path,
+    images: imageUrls,
+  };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="p-6 max-w-6xl mx-auto">
       {/* Page Header */}
-      <div className="flex items-center justify-between mb-8 border-b border-foreground/10 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-4 border-b border-border">
         <div>
-          <h1 className="text-3xl font-semibold text-primary mb-1">
-            Edit Project
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Update details, images, and metadata for{' '}
-            <span className="font-medium text-foreground">{artwork.title}</span>.
+          <h1 className="text-3xl font-bold">Edit Project</h1>
+          <p className="text-muted-foreground mt-1">
+            Editing <span className="font-medium text-foreground">{artwork.title}</span>
           </p>
         </div>
 
         <Link
           href="/admin"
-          className="px-4 py-2 bg-primary text-background rounded-md hover:bg-primary/80 active:bg-primary/70 transition-all shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-md hover:bg-muted transition"
         >
-          ← All Projects
+          <ArrowLeft className="w-4 h-4" />
+          All Projects
         </Link>
       </div>
 
