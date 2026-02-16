@@ -16,3 +16,10 @@ export type ContactInfo = {
   address: string;
   updated_at: string;
 };
+
+export type HomeContent = {
+  id: number;
+  intro_headline: string;
+  intro_description: string;
+  updated_at: string;
+};

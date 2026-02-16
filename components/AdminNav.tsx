@@ -21,6 +21,7 @@ interface AdminNavProps {
 
 const navItems = [
   { href: '/admin', label: 'Work', exact: true },
+  { href: '/admin/home', label: 'Home', exact: false },
   { href: '/admin/about', label: 'About', exact: false },
   { href: '/admin/exhibitions', label: 'Exhibitions', exact: false },
   { href: '/admin/contact', label: 'Contact', exact: false },
