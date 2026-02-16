@@ -25,6 +25,7 @@ const navItems = [
   { href: '/admin/about', label: 'About', exact: false },
   { href: '/admin/exhibitions', label: 'Exhibitions', exact: false },
   { href: '/admin/contact', label: 'Contact', exact: false },
+  { href: '/admin/submissions', label: 'Submissions', exact: false },
 ];
 
 export default function AdminNav({ userEmail }: AdminNavProps) {

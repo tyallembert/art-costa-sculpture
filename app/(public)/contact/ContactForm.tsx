@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useToast } from "@/components/Toast";
+import { saveContactSubmission } from "./actions";
 
 export default function ContactForm() {
   const { showToast } = useToast();
@@ -52,6 +53,9 @@ export default function ContactForm() {
       const data = await response.json();
 
       if (data.success === "true") {
+        // Also save to database for record keeping
+        await saveContactSubmission(formData);
+
         showToast("success", "Your message has been sent successfully!");
 
         setFormData({
