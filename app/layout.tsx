@@ -103,7 +103,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: "your-google-verification-code", // Replace with actual verification code
+    google: "SvVOzRoCu3CTgMpzIqnXE2rTRkj1zgnDB9VGgpAyrhY",
   },
   alternates: {
     canonical: "https://www.artcostasculpture.com",
