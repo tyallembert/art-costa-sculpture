@@ -58,11 +58,11 @@ export default async function AboutPage() {
       <section className="w-full relative">
         <div className="w-full h-[30vh] md:h-[50vh] lg:h-[80vh] bg-slate-300 overflow-clip rounded-lg">
           <Image
-            className="w-full h-auto -translate-y-20"
+            className="w-full h-full object-cover"
             src={heroImage}
             alt="Art Costa sitting in studio"
             width={1500}
-            height={100}
+            height={1000}
             priority
           />
         </div>

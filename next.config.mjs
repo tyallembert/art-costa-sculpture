@@ -1,8 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: ['felykcptdmtsqsblrrnu.supabase.co'], // Add your Supabase domain here
-      }
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: 'felykcptdmtsqsblrrnu.supabase.co',
+            },
+        ],
+    }
 };
 
 export default nextConfig;
