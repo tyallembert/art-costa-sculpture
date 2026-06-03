@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import { updateHomeContent } from './actions';
 import { HomeContent } from '@/types/site-content';
 
@@ -18,12 +19,16 @@ export default function HomeForm({ content }: Props) {
   async function handleSubmit(formData: FormData) {
     setStatus({ type: null, message: '' });
 
+    const toastId = toast.loading('Saving home page…');
+
     startTransition(async () => {
       const result = await updateHomeContent(formData);
       if (result.success) {
         setStatus({ type: 'success', message: result.message });
+        toast.success('Home page saved', { id: toastId });
       } else {
         setStatus({ type: 'error', message: result.message });
+        toast.error('Save failed', { id: toastId, description: result.message });
       }
     });
   }

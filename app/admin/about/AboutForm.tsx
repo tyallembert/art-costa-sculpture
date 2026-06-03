@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import { updateAboutContent } from './actions';
 import { AboutContent } from '@/types/site-content';
 import { Plus, Trash2, GripVertical } from 'lucide-react';
@@ -57,12 +58,16 @@ export default function AboutForm({ content }: Props) {
     // Add paragraphs to form data
     formData.set('bio_paragraphs', JSON.stringify(paragraphs.filter((p) => p.trim())));
 
+    const toastId = toast.loading('Saving about page…');
+
     startTransition(async () => {
       const result = await updateAboutContent(formData);
       if (result.success) {
         setStatus({ type: 'success', message: result.message });
+        toast.success('About page saved', { id: toastId });
       } else {
         setStatus({ type: 'error', message: result.message });
+        toast.error('Save failed', { id: toastId, description: result.message });
       }
     });
   }

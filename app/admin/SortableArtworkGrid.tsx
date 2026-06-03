@@ -21,6 +21,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { toast } from 'sonner';
 import { reorderArtworks } from './actions';
 
 type Artwork = {
@@ -111,16 +112,20 @@ export default function SortableArtworkGrid({
     setArtworks(next);
     setStatus('saving');
     setErrorMessage(null);
+    const toastId = toast.loading('Saving order…');
 
     startTransition(async () => {
       const result = await reorderArtworks(next.map((a) => a.id));
       if (result.success) {
         setStatus('saved');
         setTimeout(() => setStatus('idle'), 1500);
+        toast.success('Order saved', { id: toastId });
       } else {
         setArtworks(previous);
         setStatus('error');
-        setErrorMessage(result.message ?? 'Failed to save order.');
+        const message = result.message ?? 'Failed to save order.';
+        setErrorMessage(message);
+        toast.error('Failed to save order', { id: toastId, description: message });
       }
     });
   }

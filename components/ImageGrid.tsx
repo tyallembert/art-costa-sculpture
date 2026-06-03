@@ -1,15 +1,22 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { createClient } from '@/utils/supabase/client';
 import { uploadArtworkImage, deleteArtworkImage } from '@/app/admin/actions';
 import { Upload, Trash2, AlertCircle, ImageIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
 type ImageError = {
   filename: string;
   message: string;
 };
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function ImageGrid({
   folderPath,
@@ -24,12 +31,38 @@ export default function ImageGrid({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadErrors, setUploadErrors] = useState<ImageError[]>([]);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [imageSizes, setImageSizes] = useState<Record<string, number>>({});
   const supabase = createClient();
 
   // Keep local images in sync when parent changes
   useEffect(() => {
     setCurrentImages(images);
   }, [images]);
+
+  const fetchImageSizes = useCallback(async () => {
+    if (!folderPath) return;
+    const { data: list, error } = await supabase.storage
+      .from('sculpture-images')
+      .list(folderPath, { sortBy: { column: 'name', order: 'asc' } });
+
+    if (error || !list) return;
+
+    const sizes: Record<string, number> = {};
+    for (const item of list) {
+      if (item.name.startsWith('.')) continue;
+      const size = (item.metadata as { size?: number } | null)?.size;
+      if (size == null) continue;
+      const { data } = supabase.storage
+        .from('sculpture-images')
+        .getPublicUrl(`${folderPath}/${item.name}`);
+      sizes[data.publicUrl] = size;
+    }
+    setImageSizes(sizes);
+  }, [folderPath, supabase]);
+
+  useEffect(() => {
+    fetchImageSizes();
+  }, [fetchImageSizes]);
 
   function updateImages(urls: string[]) {
     setCurrentImages(urls);
@@ -43,6 +76,12 @@ export default function ImageGrid({
     setIsUploading(true);
     setUploadErrors([]);
     const errors: ImageError[] = [];
+    let succeeded = 0;
+
+    const total = files.length;
+    const uploadToastId = toast.loading(
+      total === 1 ? 'Uploading image…' : `Uploading ${total} images…`
+    );
 
     for (const file of files as unknown as File[]) {
       // Validate file type
@@ -80,6 +119,8 @@ export default function ImageGrid({
 
         if (!result.success) {
           errors.push({ filename: file.name, message: result.message });
+        } else {
+          succeeded++;
         }
       } catch (err: any) {
         console.error('Unexpected upload error:', err);
@@ -103,17 +144,20 @@ export default function ImageGrid({
       if (listError) {
         console.error('Error refreshing image list:', listError);
       } else {
-        const urls =
-          list
-            ?.filter((i) => !i.name.startsWith('.'))
-            ?.map((i) => {
-              const { data } = supabase.storage
-                .from('sculpture-images')
-                .getPublicUrl(`${folderPath}/${i.name}`);
-              return data.publicUrl;
-            }) ?? [];
+        const filtered = list?.filter((i) => !i.name.startsWith('.')) ?? [];
+        const urls: string[] = [];
+        const sizes: Record<string, number> = {};
+        for (const item of filtered) {
+          const { data } = supabase.storage
+            .from('sculpture-images')
+            .getPublicUrl(`${folderPath}/${item.name}`);
+          urls.push(data.publicUrl);
+          const size = (item.metadata as { size?: number } | null)?.size;
+          if (size != null) sizes[data.publicUrl] = size;
+        }
 
         updateImages(urls);
+        setImageSizes(sizes);
       }
     } catch (err) {
       console.error('Error refreshing images:', err);
@@ -122,16 +166,35 @@ export default function ImageGrid({
     setIsUploading(false);
     // Reset file input
     e.target.value = '';
+
+    if (succeeded > 0 && errors.length === 0) {
+      toast.success(
+        succeeded === 1 ? 'Image uploaded' : `${succeeded} images uploaded`,
+        { id: uploadToastId }
+      );
+    } else if (succeeded > 0 && errors.length > 0) {
+      toast.warning(
+        `${succeeded} uploaded, ${errors.length} failed`,
+        { id: uploadToastId, description: 'See details below the upload area.' }
+      );
+    } else {
+      toast.error(
+        errors.length === 1 ? 'Upload failed' : `${errors.length} uploads failed`,
+        { id: uploadToastId, description: errors[0]?.message }
+      );
+    }
   }
 
   async function handleDelete(url: string) {
     const filename = url.split('/').pop();
     if (!filename) {
       setDeleteError('Could not determine filename to delete');
+      toast.error('Could not determine filename to delete');
       return;
     }
 
     setDeleteError(null);
+    const deleteToastId = toast.loading('Deleting image…');
 
     try {
       const result = await deleteArtworkImage(folderPath, filename);
@@ -139,13 +202,24 @@ export default function ImageGrid({
       if (!result.success) {
         console.error('Delete error:', result.message);
         setDeleteError(result.message ?? 'Failed to delete image');
+        toast.error('Delete failed', {
+          id: deleteToastId,
+          description: result.message,
+        });
         return;
       }
 
       const newImages = currentImages.filter((img) => img !== url);
       updateImages(newImages);
+      toast.success('Image deleted', { id: deleteToastId });
     } catch (err: any) {
       console.error('Unexpected delete error:', err);
+      toast.error('Delete failed', {
+        id: deleteToastId,
+        description: err.message?.includes('network')
+          ? 'Network error. Please check your connection'
+          : 'Unexpected error',
+      });
       setDeleteError(
         err.message?.includes('network')
           ? 'Network error. Please check your connection'
@@ -228,6 +302,11 @@ export default function ImageGrid({
               >
                 <Trash2 className="w-4 h-4" />
               </button>
+              {imageSizes[image] != null && (
+                <span className="absolute bottom-2 left-2 px-1.5 py-0.5 text-[10px] font-medium text-white bg-black/60 backdrop-blur-sm rounded">
+                  {formatBytes(imageSizes[image])}
+                </span>
+              )}
             </div>
           ))}
         </div>

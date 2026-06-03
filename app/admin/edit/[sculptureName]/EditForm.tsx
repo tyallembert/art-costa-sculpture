@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import { updateArtwork, deleteArtwork } from './actions';
 import ImageGrid from '../../../../components/ImageGrid';
 import { Save, Trash2, Calendar, FileText, Type } from 'lucide-react';
@@ -24,13 +25,16 @@ export default function EditForm({ artwork }: { artwork: Artwork }) {
 
   async function handleSubmit(formData: FormData) {
     setStatus({ type: null, message: '' });
+    const toastId = toast.loading('Saving changes…');
 
     startTransition(async () => {
       const result = await updateArtwork(formData);
       if (result.success) {
         setStatus({ type: 'success', message: result.message });
+        toast.success('Changes saved', { id: toastId });
       } else {
         setStatus({ type: 'error', message: result.message });
+        toast.error('Save failed', { id: toastId, description: result.message });
       }
     });
   }
@@ -42,6 +46,7 @@ export default function EditForm({ artwork }: { artwork: Artwork }) {
     if (!confirmed) return;
 
     setIsDeleting(true);
+    const toastId = toast.loading('Deleting project…');
     const result = await deleteArtwork(
       String(artwork.id),
       artwork.folder_path,
@@ -50,9 +55,11 @@ export default function EditForm({ artwork }: { artwork: Artwork }) {
 
     if (result.success) {
       setStatus({ type: 'success', message: 'Artwork deleted successfully.' });
+      toast.success('Project deleted', { id: toastId });
       window.location.href = '/admin';
     } else {
       setStatus({ type: 'error', message: result.message });
+      toast.error('Delete failed', { id: toastId, description: result.message });
       setIsDeleting(false);
     }
   }

@@ -3,6 +3,7 @@ import localFont from "next/font/local"
 import "./globals.css"
 import Script from 'next/script'
 import { ToastProvider } from "@/components/Toast"
+import { Toaster } from "@/components/ui/sonner"
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -257,6 +258,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <ToastProvider>{children}</ToastProvider>
+        <Toaster richColors position="bottom-right" />
       </body>
     </html>
   )

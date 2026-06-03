@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import { updateContactInfo } from './actions';
 import { ContactInfo } from '@/types/site-content';
 
@@ -18,12 +19,16 @@ export default function ContactInfoForm({ content }: Props) {
   async function handleSubmit(formData: FormData) {
     setStatus({ type: null, message: '' });
 
+    const toastId = toast.loading('Saving contact info…');
+
     startTransition(async () => {
       const result = await updateContactInfo(formData);
       if (result.success) {
         setStatus({ type: 'success', message: result.message });
+        toast.success('Contact info saved', { id: toastId });
       } else {
         setStatus({ type: 'error', message: result.message });
+        toast.error('Save failed', { id: toastId, description: result.message });
       }
     });
   }

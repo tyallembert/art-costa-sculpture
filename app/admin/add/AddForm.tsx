@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { createArtwork } from './actions';
 import ImageGrid from '../../../components/ImageGrid';
 import { Save, FileText, Plus } from 'lucide-react';
@@ -35,10 +36,12 @@ export default function AddForm() {
 
     if (!title || !folderPath) {
       setStatus({ type: 'error', message: 'Please enter a title' });
+      toast.error('Please enter a title');
       return;
     }
 
     setLoading(true);
+    const toastId = toast.loading('Creating project…');
     try {
       const formData = new FormData();
       formData.append('title', title);
@@ -50,16 +53,25 @@ export default function AddForm() {
 
       if (result.success) {
         setStatus({ type: 'success', message: result.message });
+        toast.success('Project created', {
+          id: toastId,
+          description: 'Redirecting to the edit page…',
+        });
         // Redirect to edit page after short delay
         setTimeout(() => {
           window.location.href = `/admin/edit/${folderPath}`;
         }, 1000);
       } else {
         setStatus({ type: 'error', message: result.message });
+        toast.error('Could not create project', {
+          id: toastId,
+          description: result.message,
+        });
       }
     } catch (err) {
       console.error(err);
       setStatus({ type: 'error', message: 'Error saving artwork' });
+      toast.error('Could not create project', { id: toastId });
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { Exhibition } from '@/types/exhibitions';
 import { createExhibition, updateExhibition, deleteExhibition } from './actions';
 import { Plus, Trash2, Save, ChevronDown, ChevronUp, MapPin, Calendar, X } from 'lucide-react';
@@ -56,6 +57,7 @@ export default function AdminExhibitionsPage({ exhibitions }: { exhibitions: Exh
     const exhibition = exhibitionList.find((ex) => ex.id === id);
     if (!exhibition) return;
 
+    const toastId = toast.loading('Saving exhibition…');
     const result = await updateExhibition(exhibition);
 
     setExhibitionList((prev) =>
@@ -65,6 +67,12 @@ export default function AdminExhibitionsPage({ exhibitions }: { exhibitions: Exh
           : ex
       )
     );
+
+    if (result.success) {
+      toast.success('Exhibition saved', { id: toastId });
+    } else {
+      toast.error('Save failed', { id: toastId, description: result.message });
+    }
   };
 
   const handleDelete = async (id: number) => {
@@ -73,25 +81,30 @@ export default function AdminExhibitionsPage({ exhibitions }: { exhibitions: Exh
 
     setExhibitionList((prev) => prev.map((ex) => (ex.id === id ? { ...ex, isDeleting: true } : ex)));
 
+    const toastId = toast.loading('Deleting exhibition…');
     const result = await deleteExhibition(id);
 
     if (result.success) {
       setExhibitionList((prev) => prev.filter((ex) => ex.id !== id));
+      toast.success('Exhibition deleted', { id: toastId });
     } else {
       setExhibitionList((prev) =>
         prev.map((ex) => (ex.id === id ? { ...ex, isDeleting: false, error: result.message } : ex))
       );
+      toast.error('Delete failed', { id: toastId, description: result.message });
     }
   };
 
   const handleAdd = async () => {
     if (!newExhibition.title || !newExhibition.location || !newExhibition.date) {
       setAddError('Please fill in all fields');
+      toast.error('Please fill in all fields');
       return;
     }
 
     setIsAdding(true);
     setAddError(null);
+    const toastId = toast.loading('Adding exhibition…');
 
     const result = await createExhibition(newExhibition);
 
@@ -109,8 +122,11 @@ export default function AdminExhibitionsPage({ exhibitions }: { exhibitions: Exh
       ]);
       setNewExhibition({ title: '', location: '', date: '' });
       setShowAddForm(false);
+      toast.success('Exhibition added', { id: toastId });
     } else {
-      setAddError(result.message || 'Failed to add exhibition');
+      const message = result.message || 'Failed to add exhibition';
+      setAddError(message);
+      toast.error('Could not add exhibition', { id: toastId, description: message });
     }
 
     setIsAdding(false);
