@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { createClient } from '@/utils/supabase/client';
+import { uploadArtworkImage, deleteArtworkImage } from '@/app/admin/actions';
 import { Upload, Trash2, AlertCircle, ImageIcon } from 'lucide-react';
 
 type ImageError = {
@@ -70,28 +71,15 @@ export default function ImageGrid({
         .replace(/[^a-z0-9.-]/g, '-')
         .replace(/-+/g, '-');
 
-      const filePath = `${folderPath}/${sanitizedName}`;
-
       try {
-        const { error } = await supabase.storage
-          .from('sculpture-images')
-          .upload(filePath, file, { upsert: true });
+        const fd = new FormData();
+        fd.append('folder_path', folderPath);
+        fd.append('file', file, sanitizedName);
 
-        if (error) {
-          console.error('Upload error:', error);
+        const result = await uploadArtworkImage(fd);
 
-          let errorMessage = 'Failed to upload';
-          if (error.message?.includes('Payload too large')) {
-            errorMessage = 'File too large for server';
-          } else if (error.message?.includes('Invalid')) {
-            errorMessage = 'Invalid file format';
-          } else if (error.message?.includes('permission') || error.message?.includes('policy')) {
-            errorMessage = 'Permission denied. Please contact administrator';
-          } else if (error.message) {
-            errorMessage = error.message;
-          }
-
-          errors.push({ filename: file.name, message: errorMessage });
+        if (!result.success) {
+          errors.push({ filename: file.name, message: result.message });
         }
       } catch (err: any) {
         console.error('Unexpected upload error:', err);
@@ -146,23 +134,11 @@ export default function ImageGrid({
     setDeleteError(null);
 
     try {
-      const { error } = await supabase.storage
-        .from('sculpture-images')
-        .remove([`${folderPath}/${filename}`]);
+      const result = await deleteArtworkImage(folderPath, filename);
 
-      if (error) {
-        console.error('Delete error:', error);
-
-        let errorMessage = 'Failed to delete image';
-        if (error.message?.includes('permission') || error.message?.includes('policy')) {
-          errorMessage = 'Permission denied. You may not have access to delete this image';
-        } else if (error.message?.includes('not found')) {
-          errorMessage = 'Image not found. It may have already been deleted';
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-
-        setDeleteError(errorMessage);
+      if (!result.success) {
+        console.error('Delete error:', result.message);
+        setDeleteError(result.message ?? 'Failed to delete image');
         return;
       }
 

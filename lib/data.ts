@@ -23,6 +23,7 @@ type Artwork = {
   year: string;
   folder_path: string;
   images?: string[];
+  display_order?: number | null;
 };
 
 type ArtworkNavItem = {
@@ -37,6 +38,7 @@ export const getAllArtworks = unstable_cache(
     const { data: artworks, error } = await supabase
       .from('artworks')
       .select()
+      .order('display_order', { ascending: true, nullsFirst: false })
       .order('id', { ascending: true });
 
     if (error) {
