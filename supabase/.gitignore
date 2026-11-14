@@ -1,0 +1,13 @@
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
+
+# Local copies of hosted storage (scripts/pull-dev-data.sh)
+images/
+# Data copied from production for local dev (scripts are committed, data is not)
+seed.sql
