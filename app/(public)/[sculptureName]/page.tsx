@@ -5,6 +5,7 @@ import Script from 'next/script';
 import { CalendarCheck } from 'lucide-react';
 import { Metadata } from 'next';
 import { getArtworkByFolderPath, getImagesForFolder, getArtworkNavList } from '@/lib/data';
+import { imageFilename } from '@/lib/utils';
 
 type Props = {
   params: Promise<{ sculptureName: string }>;
@@ -136,17 +137,26 @@ async function SculpturePage({ params }: Props) {
 
       <div className="flex flex-col-reverse md:flex-row">
         <div className="grid gap-2 md:w-1/2 p-5">
-          {artwork.images.map((image: string, index: number) => (
-            <Image
-              className="w-full rounded-lg"
-              src={image}
-              alt={`${artwork.title} - view ${index + 1}`}
-              width={800}
-              height={600}
-              key={index}
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          ))}
+          {artwork.images.map((image: string, index: number) => {
+            const caption = artwork.image_captions?.[imageFilename(image)];
+            return (
+              <figure key={index}>
+                <Image
+                  className="w-full rounded-lg"
+                  src={image}
+                  alt={caption ? `${caption} - ${artwork.title}` : `${artwork.title} - view ${index + 1}`}
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+                {caption && (
+                  <figcaption className="mt-1.5 mb-2 text-sm text-muted-foreground">
+                    {caption}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })}
         </div>
 
         <div className="md:sticky md:h-screen md:w-1/2 top-0 p-5 flex flex-col">

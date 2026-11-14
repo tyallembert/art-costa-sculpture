@@ -31,6 +31,19 @@ export async function updateArtwork(formData: FormData): Promise<ActionResult> {
     return { success: false, message: 'Description is too long. Maximum 5000 characters allowed.' };
   }
 
+  // Photo captions arrive as `caption:<filename>` fields. Rebuilding the map from
+  // the form drops captions for images that have since been deleted.
+  const imageCaptions: Record<string, string> = {};
+  for (const [key, value] of formData.entries()) {
+    if (!key.startsWith('caption:') || typeof value !== 'string') continue;
+    const caption = value.trim();
+    if (!caption) continue;
+    if (caption.length > 200) {
+      return { success: false, message: 'A photo caption is too long. Maximum 200 characters allowed.' };
+    }
+    imageCaptions[key.slice('caption:'.length)] = caption;
+  }
+
   try {
     const supabase = await createClient();
 
@@ -56,6 +69,7 @@ export async function updateArtwork(formData: FormData): Promise<ActionResult> {
         title: title.trim(),
         description: description?.trim() || null,
         year: year || null,
+        image_captions: imageCaptions,
       })
       .eq('id', id);
 

@@ -24,6 +24,7 @@ type Artwork = {
   folder_path: string;
   images?: string[];
   display_order?: number | null;
+  image_captions?: Record<string, string>;
 };
 
 type ArtworkNavItem = {

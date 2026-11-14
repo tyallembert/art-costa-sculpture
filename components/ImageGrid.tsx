@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/client';
 import { uploadArtworkImage, deleteArtworkImage } from '@/app/admin/actions';
 import { Upload, Trash2, AlertCircle, ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { imageFilename } from '@/lib/utils';
 
 type ImageError = {
   filename: string;
@@ -22,10 +23,14 @@ export default function ImageGrid({
   folderPath,
   images = [],
   setImages,
+  captions,
 }: {
   folderPath: string;
   images?: string[];
   setImages?: (urls: string[]) => void;
+  // When provided, each image gets a caption input named `caption:<filename>`,
+  // submitted with the surrounding form.
+  captions?: Record<string, string>;
 }) {
   const [currentImages, setCurrentImages] = useState(images);
   const [isUploading, setIsUploading] = useState(false);
@@ -286,26 +291,38 @@ export default function ImageGrid({
       {currentImages.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {currentImages.map((image, index) => (
-            <div key={index} className="relative group rounded-lg overflow-hidden bg-muted">
-              <Image
-                src={image}
-                alt={`Image ${index + 1}`}
-                width={400}
-                height={400}
-                className="object-cover w-full aspect-square"
-              />
-              <button
-                type="button"
-                onClick={() => handleDelete(image)}
-                className="absolute top-2 right-2 p-1.5 rounded-md bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
-                title="Delete image"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-              {imageSizes[image] != null && (
-                <span className="absolute bottom-2 left-2 px-1.5 py-0.5 text-[10px] font-medium text-white bg-black/60 backdrop-blur-sm rounded">
-                  {formatBytes(imageSizes[image])}
-                </span>
+            <div key={image}>
+              <div className="relative group rounded-lg overflow-hidden bg-muted">
+                <Image
+                  src={image}
+                  alt={`Image ${index + 1}`}
+                  width={400}
+                  height={400}
+                  className="object-cover w-full aspect-square"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDelete(image)}
+                  className="absolute top-2 right-2 p-1.5 rounded-md bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+                  title="Delete image"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+                {imageSizes[image] != null && (
+                  <span className="absolute bottom-2 left-2 px-1.5 py-0.5 text-[10px] font-medium text-white bg-black/60 backdrop-blur-sm rounded">
+                    {formatBytes(imageSizes[image])}
+                  </span>
+                )}
+              </div>
+              {captions && (
+                <input
+                  name={`caption:${imageFilename(image)}`}
+                  defaultValue={captions[imageFilename(image)] ?? ''}
+                  maxLength={200}
+                  placeholder="Piece name"
+                  aria-label={`Caption for image ${index + 1}`}
+                  className="mt-1.5 w-full px-2 py-1 text-xs rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary outline-none"
+                />
               )}
             </div>
           ))}
