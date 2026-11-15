@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Portfolio site + custom CMS for Art Costa, a Vermont cardboard sculptor. Next.js 16 App Router, React 18, TypeScript, Tailwind CSS 4, Supabase (Postgres + Auth + Storage). Deployed on Vercel — every push to `main` deploys to production at artcostasculpture.com.
+Portfolio site + custom CMS for Art Costa, a Vermont cardboard sculptor. Next.js 16 App Router, React 18, TypeScript, Tailwind CSS 4, Supabase (Postgres + Auth + Storage). Deployed on Vercel via GitHub Actions — every push to `main` deploys to production at artcostasculpture.com (see "Git and deployment").
 
 ## Commands
 
@@ -20,6 +20,27 @@ Node 24+ is required (`engines` field, pinned in `.nvmrc`). Run `nvm use` first 
 There is **no test suite**. `npm run build` is the verification step — it typechecks the whole app. Always run it before claiming a change works; TypeScript errors in server actions and `params` promises are the most common breakage.
 
 Both `bun.lock` and `package-lock.json` are committed. npm is the source of truth (Vercel builds with it) — use npm and don't regenerate `bun.lock`.
+
+## Git and deployment (GitHub Actions → Vercel)
+
+Deploys run from GitHub Actions with the Vercel CLI (`vercel pull` → `vercel build` → `vercel deploy --prebuilt`), not from Vercel's own Git integration:
+
+- `.github/workflows/deploy-preview.yml` — every pull request gets a preview deployment (re-runs on each push to the PR branch).
+- `.github/workflows/deploy-production.yml` — every push to `main` deploys to production (artcostasculpture.com).
+
+Workflow for changes:
+
+1. Never commit directly to `main` — a push there is a production deploy. Branch first (`feat/…`, `fix/…`, `chore/…`, `ci/…`).
+2. Run `npm run build` locally, then push the branch and open a PR with `gh pr create`.
+3. Check the preview run: `gh pr checks <n> --watch`, or `gh run list` / `gh run view <id> --log-failed`. The preview URL is at the end of the `vercel deploy` step's log.
+4. Merge only when the preview succeeds (`gh pr merge <n> --squash --delete-branch`), then watch the production run with `gh run watch`. Merging is a production release — confirm with the user before merging unless they asked for it.
+
+Notes:
+
+- Repo secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` drive both workflows. Environment variables (Supabase keys, FormSubmit URL) live in the Vercel project and are fetched by `vercel pull` — add new env vars in Vercel, not in GitHub.
+- CI uses the Node version in `.nvmrc`. Bump it together with `engines` in `package.json`.
+- Pushing changes under `.github/workflows/` needs a token with the `workflow` scope. If `git push` hangs on credentials, push via gh's helper: `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`.
+- You cannot approve your own PR on GitHub; "ship it" means merge.
 
 ## Environment
 
@@ -117,5 +138,5 @@ Worth adding for this project:
 
 - **Supabase MCP** (`@supabase/mcp-server-supabase`) — inspect table schemas, run read-only SQL, and check RLS policies without leaving the session. The single biggest gap right now, since the schema is only discoverable by reading queries scattered across `lib/data.ts` and the admin actions.
 - **Context7** — fetches current library docs. Useful here because Next 16 and Tailwind 4 both changed APIs recently (the `revalidateTag` second argument, CSS-first theming) and older docs are actively misleading.
-- **Vercel MCP** — check deployment status and build logs after pushing to `main`.
+- **Vercel MCP** — check deployment status and build logs beyond what `gh run view` shows.
 - **Chrome/Playwright MCP** — drive the local dev server to verify visual and interaction changes; there are no tests, so browser verification is the only way to confirm UI behavior.
