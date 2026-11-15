@@ -61,6 +61,7 @@ export default async function EditPage({ params }: Props) {
     year: artwork.year,
     folder_path: artwork.folder_path,
     images: imageUrls,
+    image_captions: (artwork.image_captions ?? {}) as Record<string, string>,
   };
 
   return (

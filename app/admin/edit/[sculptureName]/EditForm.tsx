@@ -13,6 +13,7 @@ type Artwork = {
   year?: string;
   folder_path: string;
   images?: string[];
+  image_captions?: Record<string, string>;
 };
 
 export default function EditForm({ artwork }: { artwork: Artwork }) {
@@ -196,7 +197,14 @@ export default function EditForm({ artwork }: { artwork: Artwork }) {
 
         {/* Right column - Images */}
         <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-          <ImageGrid folderPath={artwork.folder_path} images={artwork.images || []} />
+          <ImageGrid
+            folderPath={artwork.folder_path}
+            images={artwork.images || []}
+            captions={artwork.image_captions ?? {}}
+          />
+          <p className="text-xs text-muted-foreground mt-3">
+            Captions appear under each photo on the public page. Click Save Changes to save them.
+          </p>
 
           {/* Folder path info */}
           <div className="mt-6 pt-4 border-t border-border text-sm text-muted-foreground">

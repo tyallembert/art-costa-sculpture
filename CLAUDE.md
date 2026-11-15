@@ -31,6 +31,20 @@ Both `bun.lock` and `package-lock.json` are committed. npm is the source of trut
 
 Note: the README's env section is stale — it lists `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `FORMSUBMIT_URL`. The code reads the three names above. No service-role key is used anywhere; all writes go through the authenticated user's session and RLS.
 
+### Local Supabase (development database)
+
+Local dev runs against a private Supabase stack in Docker (OrbStack), not production. Needs the Supabase CLI, logged in and linked to project `felykcptdmtsqsblrrnu`.
+
+```bash
+./scripts/pull-dev-data.sh   # read-only copy of prod content -> supabase/seed.sql + supabase/images/ (both gitignored; excludes contact_submissions)
+supabase start               # first run applies migrations, seed, and uploads images
+supabase db reset            # rebuild local DB from migrations + seed
+```
+
+Local `.env.local` points at `http://127.0.0.1:54321` with the local publishable key (`supabase status` prints it). Local Studio is http://127.0.0.1:54323 — create admin users there. `next.config.mjs` allows images from the local stack only when `NODE_ENV === 'development'`.
+
+`supabase/migrations/*_remote_schema.sql` is the baseline captured from production (public schema + `sculpture-images` storage policies). Supabase CLI v3 asks for confirmation before any command touches the hosted project; in agent runs, use `--read-only` for queries and ask the user before `--yes`.
+
 Supabase storage hostname is allowlisted in `next.config.mjs` `images.remotePatterns` — a new Supabase project means editing that. Server Actions have a 12mb body limit set there for image uploads.
 
 ## Architecture
@@ -65,7 +79,7 @@ Server actions that touch storage re-verify with `supabase.auth.getUser()` befor
 - `contact_submissions` — read/managed at `/admin/submissions`.
 - Storage bucket `sculpture-images`, one folder per artwork's `folder_path`.
 
-Migrations live in `supabase/migrations/` (timestamped, applied via Supabase CLI). `docs/migrations/` holds an older duplicate copy — write new ones to `supabase/migrations/` only.
+Migrations live in `supabase/migrations/` (timestamped; create with `supabase migration new <name>`). The baseline `*_remote_schema.sql` was captured from production on 2026-11-14; earlier changes were made by hand in the dashboard. `docs/migrations/` is a historical one-off already reflected in the baseline — write new ones to `supabase/migrations/` only.
 
 ### Form → action → toast pattern
 
