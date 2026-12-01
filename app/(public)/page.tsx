@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Instagram, ExternalLink } from 'lucide-react';
 import { getRecentArtworks, getHomeContent } from '@/lib/data';
+import HeroSoundControl from '@/components/HeroSoundControl';
 
 export const metadata: Metadata = {
   title: 'Art Costa | Cardboard Sculptor | Putney, Vermont',
@@ -70,6 +71,9 @@ export default async function Home() {
 
           {/* Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-3xl" />
+
+          {/* Soundscape controls */}
+          <HeroSoundControl />
 
           {/* Hero Content */}
           <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16 lg:p-20">
